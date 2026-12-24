@@ -1,0 +1,778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureBank AI | Transaction Investigation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #080f1d;
+            --panel: #111c2e;
+            --card: #17253a;
+            --border: #273951;
+            --cyan: #38bdf8;
+            --text: #e5edf8;
+            --muted: #91a2ba;
+            --green: #34d399;
+            --red: #fb7185;
+            --yellow: #fbbf24;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 80% 0%, #14294a 0%, transparent 30%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Inter', Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px 22px 60px;
+        }
+
+        /* HEADER */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .brand span {
+            color: var(--cyan);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #17253a;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            border-color: var(--cyan);
+            background: #1b304b;
+            transform: translateY(-2px);
+        }
+
+        .primary-btn {
+            background: #0369a1;
+            border-color: #0284c7;
+        }
+
+        .primary-btn:hover {
+            background: #075985;
+        }
+
+        /* PAGE HEADER */
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            margin: 0 0 9px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 13px;
+        }
+
+        .breadcrumb span {
+            color: var(--cyan);
+        }
+
+        /* MAIN GRID */
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #142238, #101a2b);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+            margin-bottom: 22px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.16);
+        }
+
+        .panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title h2,
+        .panel-title h3 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .panel-title small {
+            color: var(--muted);
+        }
+
+        /* TRANSACTION ID */
+
+        .transaction-id {
+            font-size: 21px;
+            font-weight: 800;
+            color: white;
+            overflow-wrap: anywhere;
+            margin-top: 10px;
+        }
+
+        .copy-btn {
+            margin-top: 13px;
+            background: #1e3652;
+            color: var(--cyan);
+            border: 1px solid #31516f;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        /* STATUS */
+
+        .status-pill {
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 12px;
+            background: #26354b;
+            color: #cbd5e1;
+        }
+
+        .risk {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .critical, .high {
+            background: rgba(251,113,133,.14);
+            color: #fb7185;
+            border: 1px solid rgba(251,113,133,.3);
+        }
+
+        .medium {
+            background: rgba(251,191,36,.13);
+            color: #fbbf24;
+            border: 1px solid rgba(251,191,36,.3);
+        }
+
+        .low {
+            background: rgba(52,211,153,.13);
+            color: #34d399;
+            border: 1px solid rgba(52,211,153,.3);
+        }
+
+        /* PROBABILITY */
+
+        .probability-number {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--cyan);
+            margin: 15px 0;
+        }
+
+        .probability-number small {
+            font-size: 17px;
+            color: var(--muted);
+        }
+
+        .meter {
+            width: 100%;
+            height: 12px;
+            appearance: none;
+            display: block;
+            margin: 14px 0;
+        }
+
+        .meter::-webkit-meter-bar {
+            background: #26354b;
+            border: none;
+            border-radius: 20px;
+        }
+
+        .meter::-webkit-meter-optimum-value {
+            background: linear-gradient(90deg, #34d399, #fbbf24, #fb7185);
+            border-radius: 20px;
+        }
+
+        .meter::-moz-meter-bar {
+            background: linear-gradient(90deg, #34d399, #fbbf24, #fb7185);
+            border-radius: 20px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* INFORMATION GRID */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            background: #17253a;
+            border: 1px solid #263951;
+            padding: 17px;
+            border-radius: 11px;
+            min-width: 0;
+            transition: .2s;
+        }
+
+        .info-item:hover {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .label {
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            font-weight: 600;
+        }
+
+        .value {
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        /* RISK REASONS */
+
+        .reason-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .reason-list li {
+            background: #17253a;
+            border: 1px solid #293b54;
+            border-radius: 9px;
+            padding: 15px;
+            margin-bottom: 11px;
+            font-size: 13px;
+            line-height: 1.6;
+            display: flex;
+            gap: 12px;
+        }
+
+        .reason-icon {
+            color: var(--yellow);
+            font-size: 17px;
+        }
+
+        .empty-message {
+            color: var(--muted);
+            padding: 15px;
+            background: #17253a;
+            border-radius: 9px;
+        }
+
+        /* BOTTOM NOTICE */
+
+        .notice {
+            background: rgba(251,191,36,.08);
+            border: 1px solid rgba(251,191,36,.25);
+            padding: 16px;
+            border-radius: 10px;
+            color: #fcd34d;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 25px 0;
+        }
+
+        @media(max-width: 850px) {
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .container {
+                padding: 20px 12px 40px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .transaction-id {
+                font-size: 17px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: #111827;
+            }
+
+            .topbar,
+            .top-actions,
+            .copy-btn,
+            .footer {
+                display: none !important;
+            }
+
+            .panel,
+            .info-item {
+                background: white;
+                color: #111827;
+                border: 1px solid #ddd;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            .muted,
+            .label {
+                color: #555;
+            }
+
+            .value,
+            .transaction-id,
+            .page-heading h1 {
+                color: #111827;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set tx = transaction|default({}, true) %}
+{% set risk = tx.get('risk_level', 'Unknown')|lower %}
+{% set probability = tx.get('fraud_probability', 0)|float %}
+
+<div class="container">
+
+    <!-- TOP NAVIGATION -->
+
+    <div class="topbar">
+
+        <div class="brand">
+            SECURE<span>BANK AI</span>
+        </div>
+
+        <div class="top-actions">
+
+            <a class="btn" href="/">Dashboard</a>
+
+            <a class="btn" href="/history">
+                Transaction History
+            </a>
+
+            <a class="btn" href="/alerts">
+                Fraud Alerts
+            </a>
+
+            <button class="btn primary-btn" onclick="window.print()">
+                Print Report
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-heading">
+
+        <div class="breadcrumb">
+            Security Center / Transactions / <span>Investigation Details</span>
+        </div>
+
+        <h1>Transaction Investigation</h1>
+
+        <p>
+            AI-powered transaction monitoring and fraud risk intelligence.
+        </p>
+
+    </div>
+
+    <!-- OVERVIEW -->
+
+    <div class="overview-grid">
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <h2>Transaction Overview</h2>
+                <small>SECUREBANK AI</small>
+            </div>
+
+            <div class="label">Transaction Reference ID</div>
+
+            <div class="transaction-id" id="transactionId">
+                {{ tx.get('transaction_id', 'N/A') }}
+            </div>
+
+            <button class="copy-btn" onclick="copyTransactionId()">
+                Copy Transaction ID
+            </button>
+
+            <br><br>
+
+            <div class="label">Current AI Risk Classification</div>
+
+            <div style="margin-top:12px;">
+
+                {% if risk in ['high', 'critical'] %}
+                    <span class="risk high">
+                        {{ risk|upper }} RISK
+                    </span>
+                {% elif risk == 'medium' %}
+                    <span class="risk medium">
+                        MEDIUM RISK
+                    </span>
+                {% elif risk == 'low' %}
+                    <span class="risk low">
+                        LOW RISK
+                    </span>
+                {% else %}
+                    <span class="status-pill">
+                        {{ risk|upper }}
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <div style="margin-top:22px;">
+
+                <div class="label">Prediction</div>
+
+                <div class="value">
+                    {{ tx.get('prediction', 'Not Available') }}
+                </div>
+
+            </div>
+
+            <div style="margin-top:18px;">
+
+                <div class="label">Investigation Status</div>
+
+                <span class="status-pill">
+                    {{ tx.get('case_status', 'Pending') }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- AI PROBABILITY CARD -->
+
+        <div class="panel">
+
+            <div class="panel-title">
+                <h2>AI Fraud Probability</h2>
+                <span style="color:#38bdf8;">AI ENGINE</span>
+            </div>
+
+            <div class="probability-number">
+                {{ probability }}<small>%</small>
+            </div>
+
+            <meter
+                class="meter"
+                min="0"
+                max="100"
+                value="{{ probability }}"
+            ></meter>
+
+            <p class="muted">
+                Model-estimated probability associated with this transaction.
+            </p>
+
+            <div style="margin-top:20px;border-top:1px solid #293b54;padding-top:15px;">
+
+                <div class="label">Transaction Amount</div>
+
+                <div class="value" style="font-size:25px;color:#34d399;">
+                    ₹{{ tx.get('amount', 0) }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TRANSACTION DETAILS -->
+
+    <div class="panel">
+
+        <div class="panel-title">
+
+            <h2>Transaction Information</h2>
+
+            <small>TRANSACTION DATA</small>
+
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <div class="label">Transaction ID</div>
+                <div class="value">
+                    {{ tx.get('transaction_id', '—') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Amount</div>
+                <div class="value">
+                    ₹{{ tx.get('amount', 0) }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Transaction Type</div>
+                <div class="value">
+                    {{ tx.get('transaction_type', '—') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Device Type</div>
+                <div class="value">
+                    {{ tx.get('device_type', '—') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Location</div>
+                <div class="value">
+                    {{ tx.get('location', '—') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Transaction Time</div>
+                <div class="value">
+                    {{ tx.get('timestamp', '—') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">AI Risk Level</div>
+
+                <div class="value">
+                    {{ tx.get('risk_level', 'Unknown') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Fraud Probability</div>
+
+                <div class="value">
+                    {{ probability }}%
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="label">Prediction Result</div>
+
+                <div class="value">
+                    {{ tx.get('prediction', '—') }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AI RISK EXPLANATION -->
+
+    <div class="panel">
+
+        <div class="panel-title">
+
+            <h2>AI Risk Explanation</h2>
+
+            <small>MODEL INSIGHTS</small>
+
+        </div>
+
+        {% set reasons = tx.get('risk_reasons', []) %}
+
+        {% if reasons %}
+
+            <ul class="reason-list">
+
+                {% for reason in reasons %}
+
+                    <li>
+
+                        <span class="reason-icon">◆</span>
+
+                        <span>{{ reason }}</span>
+
+                    </li>
+
+                {% endfor %}
+
+            </ul>
+
+        {% else %}
+
+            <div class="empty-message">
+                No additional risk explanation is available for this record.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- DISCLAIMER -->
+
+    <div class="notice">
+
+        <strong>AI Investigation Disclaimer</strong><br>
+
+        AI-generated risk scores and predictions are decision-support
+        information only. A high-risk classification does not independently
+        establish fraud. Human verification and investigation are required
+        before taking any action.
+
+    </div>
+
+    <div class="footer">
+        SecureBank AI | Intelligent Banking Fraud Detection Platform
+    </div>
+
+</div>
+
+<script>
+
+function copyTransactionId() {
+
+    const transactionId = document
+        .getElementById("transactionId")
+        .innerText.trim();
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+        navigator.clipboard.writeText(transactionId)
+            .then(() => {
+                alert("Transaction ID copied successfully!");
+            })
+            .catch(() => {
+                alert("Unable to copy Transaction ID.");
+            });
+
+    } else {
+
+        const textArea = document.createElement("textarea");
+
+        textArea.value = transactionId;
+
+        document.body.appendChild(textArea);
+
+        textArea.select();
+
+        try {
+            document.execCommand("copy");
+            alert("Transaction ID copied successfully!");
+        } catch (error) {
+            alert("Unable to copy Transaction ID.");
+        }
+
+        document.body.removeChild(textArea);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

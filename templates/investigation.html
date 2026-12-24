@@ -1,0 +1,750 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraud Investigation Center | SecureBank AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080f1e;
+    color: #e5e7eb;
+    min-height: 100vh;
+}
+
+.navbar {
+    background: #111c30;
+    border-bottom: 1px solid #263650;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    color: #38bdf8;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.nav-links a:hover {
+    color: #38bdf8;
+}
+
+.notification-btn {
+    background: #164e63;
+    color: #67e8f9 !important;
+    padding: 10px 13px;
+    border-radius: 7px;
+    border: 1px solid #155e75;
+}
+
+.container {
+    width: 90%;
+    max-width: 1450px;
+    margin: 30px auto;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.live-label {
+    background: #142c3a;
+    border: 1px solid #155e75;
+    color: #67e8f9;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: #111c30;
+    border: 1px solid #263650;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.stat-card p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 28px;
+}
+
+.blue { color: #38bdf8; }
+.orange { color: #fb923c; }
+.yellow { color: #facc15; }
+.green { color: #4ade80; }
+.red { color: #f87171; }
+
+.panel {
+    background: #111c30;
+    border: 1px solid #263650;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    font-size: 18px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+input, select {
+    background: #0b1425;
+    border: 1px solid #334155;
+    color: #e5e7eb;
+    border-radius: 7px;
+    padding: 11px;
+    width: 100%;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #38bdf8;
+}
+
+button, .btn {
+    background: #0284c7;
+    border: none;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 12px;
+    display: inline-block;
+}
+
+button:hover, .btn:hover {
+    background: #0369a1;
+}
+
+.reset-btn {
+    background: #334155;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+th, td {
+    text-align: left;
+    padding: 15px 12px;
+    border-bottom: 1px solid #263650;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+th {
+    color: #94a3b8;
+    font-weight: 600;
+    background: #152239;
+}
+
+td {
+    color: #dbeafe;
+}
+
+tr:hover td {
+    background: #16243b;
+}
+
+.risk, .status {
+    padding: 6px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.risk-critical {
+    background: #451a1a;
+    color: #fca5a5;
+}
+
+.risk-high {
+    background: #431f0c;
+    color: #fdba74;
+}
+
+.status-open {
+    background: #422006;
+    color: #fcd34d;
+}
+
+.status-investigating {
+    background: #172554;
+    color: #93c5fd;
+}
+
+.status-resolved {
+    background: #052e16;
+    color: #86efac;
+}
+
+.status-escalated {
+    background: #4c0519;
+    color: #fda4af;
+}
+
+.status-form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.status-form select {
+    min-width: 145px;
+    padding: 8px;
+    font-size: 11px;
+}
+
+.status-form button {
+    padding: 9px 10px;
+}
+
+.empty {
+    text-align: center;
+    padding: 45px 15px;
+    color: #94a3b8;
+}
+
+.empty h3 {
+    color: #e2e8f0;
+    margin-bottom: 10px;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 25px;
+}
+
+@media(max-width: 1050px) {
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .container {
+        width: 94%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="brand">SECUREBANK AI</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('analytics') }}">Analytics</a>
+        <a href="{{ url_for('history') }}">Transactions</a>
+        <a href="{{ url_for('alerts') }}">Alerts</a>
+        <a href="{{ url_for('investigation_center') }}">Investigation Center</a>
+
+        <a href="#" class="notification-btn"
+           onclick="enableFraudNotifications(); return false;">
+            🔔 Enable Notifications
+        </a>
+    </div>
+
+</nav>
+
+<div class="container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Fraud Investigation Center</h1>
+            <p class="subtitle">
+                Monitor, review and manage high-risk transaction cases.
+            </p>
+        </div>
+
+        <div class="live-label">
+            ● CASE MANAGEMENT CENTER
+        </div>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Cases</p>
+            <h2 class="blue">{{ total_cases }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Open Cases</p>
+            <h2 class="orange">{{ open_cases }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Under Investigation</p>
+            <h2 class="yellow">{{ investigating_cases }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Resolved Cases</p>
+            <h2 class="green">{{ resolved_cases }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Escalated Cases</p>
+            <h2 class="red">{{ escalated_cases }}</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <div class="panel-heading">
+            <h2>Fraud Case Management</h2>
+
+            <span class="subtitle">
+                Showing {{ cases|length }} flagged cases
+            </span>
+        </div>
+
+        <div class="filters">
+
+            <input type="text"
+                   id="searchInput"
+                   placeholder="Search transaction ID or customer ID..."
+                   oninput="filterCases()">
+
+            <select id="riskFilter" onchange="filterCases()">
+                <option value="">All Risk Levels</option>
+                <option value="HIGH">High Risk</option>
+                <option value="CRITICAL">Critical Risk</option>
+            </select>
+
+            <select id="statusFilter" onchange="filterCases()">
+                <option value="">All Case Status</option>
+                <option value="Open">Open</option>
+                <option value="Under Investigation">Under Investigation</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Escalated">Escalated</option>
+            </select>
+
+            <button class="reset-btn" onclick="resetFilters()">
+                Reset Filters
+            </button>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table id="casesTable">
+
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Customer ID</th>
+                        <th>Amount</th>
+                        <th>Location</th>
+                        <th>Risk Level</th>
+                        <th>Risk Score</th>
+                        <th>Case Status</th>
+                        <th>Created At</th>
+                        <th>Evidence</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for case in cases %}
+
+                    {% set risk = case.get('risk_level', '')|upper %}
+                    {% set status = case.get('case_status', 'Open') %}
+
+                    <tr data-risk="{{ risk }}"
+                        data-status="{{ status }}">
+
+                        <td>{{ case.get('transaction_id', 'N/A') }}</td>
+
+                        <td>{{ case.get('customer_id', 'N/A') }}</td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(case.get('amount', 0)|float) }}
+                        </td>
+
+                        <td>{{ case.get('location', 'N/A') }}</td>
+
+                        <td>
+                            {% if risk == 'CRITICAL' %}
+                                <span class="risk risk-critical">CRITICAL</span>
+                            {% else %}
+                                <span class="risk risk-high">HIGH</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ case.get('risk_score', 0) }}%</td>
+
+                        <td>
+                            {% if status == 'Open' %}
+                                <span class="status status-open">Open</span>
+                            {% elif status == 'Under Investigation' %}
+                                <span class="status status-investigating">Investigating</span>
+                            {% elif status == 'Resolved' %}
+                                <span class="status status-resolved">Resolved</span>
+                            {% elif status == 'Escalated' %}
+                                <span class="status status-escalated">Escalated</span>
+                            {% else %}
+                                <span class="status status-open">{{ status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ case.get('created_at', 'N/A') }}</td>
+
+                        <td>
+                            <a class="btn"
+                               href="{{ url_for('transaction_details', transaction_id=case.get('transaction_id')) }}">
+                                View Evidence
+                            </a>
+                        </td>
+
+                        <td>
+                            <form class="status-form"
+                                  method="POST"
+                                  action="{{ url_for('update_investigation', transaction_id=case.get('transaction_id')) }}">
+
+                                <select name="case_status" required>
+                                    <option value="Open"
+                                        {% if status == 'Open' %}selected{% endif %}>
+                                        Open
+                                    </option>
+
+                                    <option value="Under Investigation"
+                                        {% if status == 'Under Investigation' %}selected{% endif %}>
+                                        Under Investigation
+                                    </option>
+
+                                    <option value="Resolved"
+                                        {% if status == 'Resolved' %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+
+                                    <option value="Escalated"
+                                        {% if status == 'Escalated' %}selected{% endif %}>
+                                        Escalated
+                                    </option>
+                                </select>
+
+                                <button type="submit">Save</button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty">
+                                <h3>No Investigation Cases Found</h3>
+                                <p>
+                                    High-risk or critical flagged transactions
+                                    will appear here.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="noResults" class="empty" style="display:none;">
+            No cases match your search or filter.
+        </p>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    SecureBank AI | Fraud Detection & Investigation System
+    <br><br>
+    Educational demonstration using model-generated risk predictions.
+    These predictions are not confirmed fraud findings.
+</div>
+
+<script>
+
+// ==========================================
+// SEARCH AND FILTER
+// ==========================================
+
+function filterCases() {
+
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    const risk = document.getElementById("riskFilter")
+        .value.toUpperCase();
+
+    const status = document.getElementById("statusFilter")
+        .value.toLowerCase();
+
+    const rows = document.querySelectorAll(
+        "#casesTable tbody tr[data-risk]"
+    );
+
+    let visible = 0;
+
+    rows.forEach(row => {
+
+        const text = row.innerText.toLowerCase();
+        const rowRisk = row.dataset.risk.toUpperCase();
+        const rowStatus = row.dataset.status.toLowerCase();
+
+        const searchMatch = text.includes(search);
+        const riskMatch = !risk || rowRisk === risk;
+        const statusMatch = !status || rowStatus === status;
+
+        if (searchMatch && riskMatch && statusMatch) {
+            row.style.display = "";
+            visible++;
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+    document.getElementById("noResults").style.display =
+        visible === 0 ? "block" : "none";
+}
+
+function resetFilters() {
+
+    document.getElementById("searchInput").value = "";
+    document.getElementById("riskFilter").value = "";
+    document.getElementById("statusFilter").value = "";
+
+    filterCases();
+}
+
+
+// ==========================================
+// BROWSER FRAUD NOTIFICATIONS
+// ==========================================
+
+let knownTransactions = new Set();
+let firstNotificationCheck = true;
+let notificationTimer = null;
+
+async function enableFraudNotifications() {
+
+    if (!("Notification" in window)) {
+        alert("This browser does not support notifications.");
+        return;
+    }
+
+    try {
+
+        const permission = await Notification.requestPermission();
+
+        if (permission === "granted") {
+
+            alert("Fraud notifications enabled successfully!");
+
+            // Start checking after permission is granted
+            await checkFraudNotifications();
+
+            if (notificationTimer === null) {
+                notificationTimer = setInterval(
+                    checkFraudNotifications,
+                    15000
+                );
+            }
+
+        } else {
+            alert("Please allow browser notifications.");
+        }
+
+    } catch (error) {
+        console.error("Notification permission error:", error);
+        alert("Could not enable notifications.");
+    }
+}
+
+async function checkFraudNotifications() {
+
+    try {
+
+        const response = await fetch("/api/fraud-notifications");
+
+        if (!response.ok) {
+            console.error("Notification API returned:", response.status);
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.notifications)) {
+            return;
+        }
+
+        // First check: remember existing cases without popup
+        if (firstNotificationCheck) {
+
+            data.notifications.forEach(item => {
+                knownTransactions.add(item.transaction_id);
+            });
+
+            firstNotificationCheck = false;
+            return;
+        }
+
+        // Detect newly added flagged transactions
+        data.notifications.forEach(item => {
+
+            const transactionId = item.transaction_id;
+
+            if (!transactionId || knownTransactions.has(transactionId)) {
+                return;
+            }
+
+            knownTransactions.add(transactionId);
+
+            if (
+                "Notification" in window &&
+                Notification.permission === "granted"
+            ) {
+
+                const notification = new Notification(
+                    "SecureBank AI - Fraud Alert",
+                    {
+                        body:
+                            "Transaction: " + transactionId +
+                            "\nAmount: ₹" + item.amount +
+                            "\nRisk: " + item.risk_level,
+                        tag: transactionId
+                    }
+                );
+
+                notification.onclick = function() {
+
+                    window.focus();
+
+                    window.location.href =
+                        "/transaction/" +
+                        encodeURIComponent(transactionId);
+
+                    notification.close();
+                };
+
+            }
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Notification checking error:",
+            error
+        );
+
+    }
+}
+
+</script>
+
+</body>
+</html>

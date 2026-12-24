@@ -1,0 +1,85 @@
+{
+    "model_name": "Random Forest",
+    "target": "fraud",
+    "features": [
+        "amount",
+        "transaction_hour",
+        "account_balance",
+        "previous_amount",
+        "transaction_frequency",
+        "is_new_device",
+        "is_new_location",
+        "transaction_type",
+        "device_type",
+        "location"
+    ],
+    "numeric_features": [
+        "amount",
+        "transaction_hour",
+        "account_balance",
+        "previous_amount",
+        "transaction_frequency",
+        "is_new_device",
+        "is_new_location"
+    ],
+    "categorical_features": [
+        "transaction_type",
+        "device_type",
+        "location"
+    ],
+    "dataset_type": "Synthetic educational dataset",
+    "training_records": 8000,
+    "testing_records": 2000,
+    "total_records": 10000,
+    "fraud_records": 1547,
+    "legitimate_records": 8453,
+    "metrics": {
+        "Model": "Random Forest",
+        "Accuracy": 0.737,
+        "Precision": 0.2909,
+        "Recall": 0.4887,
+        "F1 Score": 0.3647,
+        "ROC AUC": 0.7196,
+        "True Negative": 1323,
+        "False Positive": 368,
+        "False Negative": 158,
+        "True Positive": 151,
+        "confusion_matrix": [
+            [
+                1323,
+                368
+            ],
+            [
+                158,
+                151
+            ]
+        ],
+        "classification_report": {
+            "0": {
+                "precision": 0.8933153274814315,
+                "recall": 0.7823772915434654,
+                "f1-score": 0.8341740226986128,
+                "support": 1691.0
+            },
+            "1": {
+                "precision": 0.2909441233140655,
+                "recall": 0.4886731391585761,
+                "f1-score": 0.3647342995169082,
+                "support": 309.0
+            },
+            "accuracy": 0.737,
+            "macro avg": {
+                "precision": 0.5921297253977484,
+                "recall": 0.6355252153510207,
+                "f1-score": 0.5994541611077605,
+                "support": 2000.0
+            },
+            "weighted avg": {
+                "precision": 0.8002489764375734,
+                "recall": 0.737,
+                "f1-score": 0.7616455854670395,
+                "support": 2000.0
+            }
+        }
+    }
+}

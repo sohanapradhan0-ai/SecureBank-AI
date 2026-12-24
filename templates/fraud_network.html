@@ -1,0 +1,1138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Fraud Network Intelligence | SecureBank AI</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #071426;
+    --panel: #0d1d33;
+    --panel2: #10243d;
+    --border: #1d3858;
+    --cyan: #38bdf8;
+    --muted: #8da6c3;
+    --red: #fb5264;
+    --orange: #f59e0b;
+    --green: #10d9a0;
+    --purple: #a78bfa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: #e7f1ff;
+    font-family: Inter, sans-serif;
+}
+
+button, input, select { font-family: inherit; }
+
+.sidebar {
+    position: fixed;
+    width: 225px;
+    height: 100vh;
+    background: #08172b;
+    border-right: 1px solid var(--border);
+    padding: 25px 15px;
+    z-index: 5;
+}
+
+.brand {
+    font-size: 19px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 38px;
+}
+
+.brand span { color: var(--cyan); }
+
+.menu-label {
+    font-size: 10px;
+    color: #6684a7;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 25px 10px 12px;
+}
+
+.nav-item {
+    display: block;
+    padding: 12px;
+    margin-bottom: 6px;
+    border-radius: 9px;
+    color: #a8bdd7;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nav-item:hover, .nav-item.active {
+    color: white;
+    background: #12345a;
+    border: 1px solid #1768a2;
+}
+
+.main {
+    margin-left: 225px;
+    padding: 28px;
+    max-width: 1900px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 27px;
+}
+
+.page-title {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.status {
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.panel {
+    background: linear-gradient(145deg, #0e2038, #0a192d);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 19px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.metric {
+    background: linear-gradient(140deg, #132c4b, #0d2038);
+    border: 1px solid #21456b;
+    border-radius: 12px;
+    padding: 19px;
+    min-width: 0;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.metric-value {
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 10px;
+    color: white;
+}
+
+.metric-icon {
+    font-size: 20px;
+    float: right;
+}
+
+.cyan { color: var(--cyan); }
+.red { color: var(--red); }
+.orange { color: var(--orange); }
+.green { color: var(--green); }
+.purple { color: var(--purple); }
+
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(270px, 0.9fr);
+    gap: 17px;
+    margin-bottom: 18px;
+}
+
+.panel-heading {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.panel-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.custom-select, .search-input {
+    background: #0a192d;
+    border: 1px solid #294663;
+    border-radius: 8px;
+    color: white;
+    padding: 9px 11px;
+    font-size: 11px;
+    outline: none;
+}
+
+.search-input {
+    width: 175px;
+}
+
+.custom-select:focus, .search-input:focus {
+    border-color: var(--cyan);
+}
+
+.btn-cyan {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: white;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn-dark-custom {
+    background: #142a44;
+    color: white;
+    border: 1px solid #31516e;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 11px;
+}
+
+#network {
+    height: 560px;
+    background:
+        radial-gradient(circle at center, #102b49 0%, #07182d 75%);
+    border: 1px solid #1b3d60;
+    border-radius: 10px;
+    margin-top: 16px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 17px;
+    margin-top: 14px;
+}
+
+.legend-item {
+    font-size: 10px;
+    color: #b7cbe2;
+}
+
+.dot {
+    display: inline-block;
+    height: 9px;
+    width: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.insight-card {
+    background: #0b1b30;
+    border: 1px solid #203d5c;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 13px;
+}
+
+.insight-title {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.insight-text {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+#fraudChart {
+    max-height: 190px;
+}
+
+.detail-box {
+    background: #0a192d;
+    border: 1px solid #1c3958;
+    padding: 15px;
+    border-radius: 10px;
+    min-height: 135px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.detail-item {
+    background: #10243c;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.detail-item small {
+    color: var(--muted);
+    font-size: 10px;
+    display: block;
+}
+
+.detail-item strong {
+    font-size: 14px;
+    display: block;
+    margin-top: 5px;
+}
+
+.table-panel { margin-top: 18px; }
+
+.table-responsive { margin-top: 15px; }
+
+.table {
+    color: #dce9f8;
+    font-size: 11px;
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.table th {
+    color: #8ca8c7;
+    background: #10243c;
+    border-color: #203b59;
+    padding: 12px;
+}
+
+.table td {
+    background: transparent;
+    border-color: #1c3450;
+    padding: 12px;
+    vertical-align: middle;
+}
+
+.risk-badge {
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.risk-critical {
+    background: #4c1824;
+    color: #ff7180;
+}
+
+.risk-high {
+    background: #4a2b0e;
+    color: #ffb84d;
+}
+
+.risk-medium {
+    background: #44380e;
+    color: #facc15;
+}
+
+.risk-low {
+    background: #0c4038;
+    color: #4adeba;
+}
+
+.footer {
+    border-top: 1px solid var(--border);
+    margin-top: 25px;
+    padding: 15px 0;
+    color: var(--muted);
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+@media(max-width: 1100px) {
+    .metrics { grid-template-columns: repeat(3, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 750px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 16px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .metric-value { font-size: 21px; }
+    #network { height: 430px; }
+    .detail-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 420px) {
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .search-input { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">🛡 SECUREBANK <span>AI</span></div>
+
+    <div class="menu-label">MAIN MENU</div>
+    <a href="/" class="nav-item">▣ Overview</a>
+    <a href="/history" class="nav-item">▤ Transactions</a>
+    <a href="/analytics" class="nav-item">◈ Analytics</a>
+
+    <div class="menu-label">MONITORING</div>
+    <a href="/live-monitoring" class="nav-item">◉ Live Monitoring</a>
+    <a href="/global-fraud-map" class="nav-item">◎ Geo Risk Intelligence</a>
+    <a href="/fraud-network" class="nav-item active">⌘ Fraud Network</a>
+
+    <div class="menu-label">AI SYSTEM</div>
+    <a href="/investigation-center" class="nav-item">✦ Investigation Center</a>
+    <a href="/model-performance" class="nav-item">◫ Model Performance</a>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1 class="page-title">Fraud Network Detection</h1>
+            <p class="subtitle">
+                Customer relationship intelligence and suspicious transaction analysis
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <span class="status">● SYSTEM ONLINE</span>
+            <button class="btn-cyan" onclick="loadNetwork()">↻ Refresh</button>
+        </div>
+    </header>
+
+    <section class="metrics">
+
+        <div class="metric">
+            <span class="metric-icon cyan">♙</span>
+            <div class="metric-label">CUSTOMERS</div>
+            <div class="metric-value" id="customers">0</div>
+        </div>
+
+        <div class="metric">
+            <span class="metric-icon purple">⌖</span>
+            <div class="metric-label">LOCATIONS</div>
+            <div class="metric-value" id="locations">0</div>
+        </div>
+
+        <div class="metric">
+            <span class="metric-icon green">⇄</span>
+            <div class="metric-label">TRANSACTIONS</div>
+            <div class="metric-value" id="transactions">0</div>
+        </div>
+
+        <div class="metric">
+            <span class="metric-icon red">⚠</span>
+            <div class="metric-label">FRAUD FLAGGED</div>
+            <div class="metric-value" id="fraud">0</div>
+        </div>
+
+        <div class="metric">
+            <span class="metric-icon orange">⌘</span>
+            <div class="metric-label">SUSPICIOUS LINKS</div>
+            <div class="metric-value" id="connections">0</div>
+        </div>
+
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h3 class="panel-heading">⌘ Transaction Network Graph</h3>
+                    <p class="panel-subtitle">
+                        Explore customer and location connections
+                    </p>
+                </div>
+
+                <div class="toolbar">
+
+                    <input
+                        id="nodeSearch"
+                        class="search-input"
+                        placeholder="Search customer/location..."
+                        oninput="applyFilter()"
+                    >
+
+                    <select id="networkFilter" class="custom-select" onchange="applyFilter()">
+                        <option value="all">All Connections</option>
+                        <option value="fraud">Fraud Only</option>
+                        <option value="high">High Risk</option>
+                    </select>
+
+                    <button class="btn-dark-custom" onclick="resetNetwork()">Reset</button>
+
+                </div>
+
+            </div>
+
+            <div id="network"></div>
+
+            <div class="legend">
+                <span class="legend-item"><span class="dot" style="background:#38bdf8"></span>Customer</span>
+                <span class="legend-item"><span class="dot" style="background:#a78bfa"></span>Location</span>
+                <span class="legend-item"><span class="dot" style="background:#fb5264"></span>Fraud</span>
+                <span class="legend-item"><span class="dot" style="background:#f59e0b"></span>High Risk</span>
+            </div>
+
+            <div id="loading" class="insight-text mt-3">
+                Loading network intelligence...
+            </div>
+
+            <div id="error" class="text-danger small mt-2"></div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3 class="panel-heading">▥ Network Insights</h3>
+            <p class="panel-subtitle">Key network statistics</p>
+
+            <div class="insight-card text-center">
+                <div class="insight-title">Fraud Transaction Ratio</div>
+                <canvas id="fraudChart"></canvas>
+                <div class="insight-text mt-2" id="fraudRatio">
+                    Waiting for transaction data...
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-title cyan">✦ NETWORK SUMMARY</div>
+                <div class="insight-text" id="networkSummary">
+                    Network analysis will appear here after data loads.
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-title orange">⚠ RISK INDICATORS</div>
+                <div class="insight-text" id="riskSummary">
+                    Risk indicators will appear here.
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-title green">◉ SYSTEM STATUS</div>
+                <div class="insight-text" id="systemStatus">
+                    Waiting for network API...
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3 class="panel-heading">⌖ Network Investigation Details</h3>
+        <p class="panel-subtitle">
+            Select a node or connection in the graph to inspect its activity.
+        </p>
+
+        <div class="detail-box mt-3" id="details">
+
+            <div class="insight-text">
+                Select any customer or location node to view its transaction intelligence.
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel table-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h3 class="panel-heading">◉ Network Data Overview</h3>
+                <p class="panel-subtitle">
+                    Aggregated customer-location connections
+                </p>
+            </div>
+
+            <span class="status" id="lastUpdated">Awaiting data</span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>CONNECTION</th>
+                        <th>TRANSACTIONS</th>
+                        <th>FRAUD</th>
+                        <th>HIGH RISK</th>
+                        <th>TOTAL AMOUNT</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody id="connectionTable">
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Waiting for network data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        <span>● Network Intelligence Active</span>
+        <span>SecureBank AI | Advanced Fraud Detection System</span>
+    </footer>
+
+</main>
+
+<script>
+
+let network = null;
+let allNodes = [];
+let allEdges = [];
+let fraudChart = null;
+let networkData = null;
+
+async function loadNetwork() {
+
+    const loading = document.getElementById("loading");
+    const error = document.getElementById("error");
+
+    loading.innerText = "Refreshing network intelligence...";
+    error.innerText = "";
+
+    try {
+
+        const response = await fetch("/api/fraud-network", {
+            headers: { "Accept": "application/json" }
+        });
+
+        if (!response.ok) {
+            throw new Error("Server returned " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.error || "Network API failed");
+        }
+
+        networkData = data;
+
+        allNodes = data.nodes || [];
+        allEdges = data.edges || [];
+
+        const stats = data.stats || {};
+
+        setText("customers", stats.customers || 0);
+        setText("locations", stats.locations || 0);
+        setText("transactions", stats.total_transactions || 0);
+        setText("fraud", stats.fraud_transactions || 0);
+        setText("connections", stats.suspicious_connections || 0);
+
+        updateInsights(stats);
+        updateChart(stats);
+        updateConnectionTable(allEdges);
+
+        applyFilter();
+
+        loading.innerText =
+            allNodes.length + " nodes and " +
+            allEdges.length + " connections loaded.";
+
+        document.getElementById("systemStatus").innerText =
+            "API connection successful. Network data loaded.";
+
+        document.getElementById("lastUpdated").innerText =
+            "Updated: " + new Date().toLocaleTimeString();
+
+    } catch (err) {
+
+        loading.innerText = "";
+
+        error.innerText = "Network Error: " + err.message;
+
+        document.getElementById("systemStatus").innerText =
+            "Unable to retrieve network data.";
+
+    }
+
+}
+
+function setText(id, value) {
+    document.getElementById(id).innerText =
+        Number(value).toLocaleString("en-IN");
+}
+
+function updateInsights(stats) {
+
+    const total = Number(stats.total_transactions || 0);
+    const fraud = Number(stats.fraud_transactions || 0);
+    const customers = Number(stats.customers || 0);
+    const locations = Number(stats.locations || 0);
+    const connections = Number(stats.suspicious_connections || 0);
+
+    const ratio = total > 0 ? (fraud / total) * 100 : 0;
+
+    document.getElementById("fraudRatio").innerText =
+        ratio.toFixed(2) + "% of recorded transactions flagged as fraud.";
+
+    document.getElementById("networkSummary").innerText =
+        customers.toLocaleString("en-IN") +
+        " customers connected across " +
+        locations.toLocaleString("en-IN") +
+        " locations, with " +
+        connections.toLocaleString("en-IN") +
+        " suspicious connections reported by the backend.";
+
+    document.getElementById("riskSummary").innerText =
+        fraud.toLocaleString("en-IN") +
+        " transactions are flagged as fraud. Review suspicious connections and individual transaction evidence before making decisions.";
+
+}
+
+function updateChart(stats) {
+
+    const total = Number(stats.total_transactions || 0);
+    const fraud = Number(stats.fraud_transactions || 0);
+    const legitimate = Math.max(0, total - fraud);
+
+    const ctx = document.getElementById("fraudChart");
+
+    if (fraudChart) {
+        fraudChart.destroy();
+    }
+
+    fraudChart = new Chart(ctx, {
+        type: "doughnut",
+
+        data: {
+            labels: ["Fraud Flagged", "Other Transactions"],
+
+            datasets: [{
+                data: total > 0 ? [fraud, legitimate] : [0, 1],
+
+                backgroundColor: [
+                    "#fb5264",
+                    "#1599df"
+                ],
+
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: "72%",
+
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "bottom",
+                    labels: {
+                        color: "#a9c1db",
+                        boxWidth: 9,
+                        font: { size: 10 }
+                    }
+                }
+            }
+        }
+    });
+
+}
+
+function renderNetwork(nodes, edges) {
+
+    const container = document.getElementById("network");
+
+    if (network) {
+        network.destroy();
+        network = null;
+    }
+
+    if (!nodes.length) {
+
+        container.innerHTML =
+            '<div style="padding:35px;text-align:center;color:#8da6c3">No network nodes available.</div>';
+
+        return;
+    }
+
+    const nodeData = new vis.DataSet(nodes);
+    const edgeData = new vis.DataSet(edges);
+
+    const options = {
+
+        nodes: {
+            font: {
+                color: "#ffffff",
+                size: 13,
+                face: "Inter"
+            },
+            borderWidth: 2,
+            shadow: {
+                enabled: true,
+                color: "rgba(56,189,248,0.18)",
+                size: 12
+            }
+        },
+
+        edges: {
+            color: {
+                color: "#416b91",
+                highlight: "#38bdf8",
+                hover: "#38bdf8"
+            },
+
+            width: 1.5,
+
+            smooth: {
+                type: "continuous"
+            }
+        },
+
+        physics: {
+            enabled: true,
+
+            stabilization: {
+                iterations: 180
+            },
+
+            barnesHut: {
+                gravitationalConstant: -4500,
+                springLength: 145,
+                springConstant: 0.035,
+                damping: 0.18
+            }
+        },
+
+        interaction: {
+            hover: true,
+            navigationButtons: true,
+            keyboard: true,
+            multiselect: true,
+            tooltipDelay: 150
+        }
+
+    };
+
+    network = new vis.Network(
+        container,
+        { nodes: nodeData, edges: edgeData },
+        options
+    );
+
+    network.on("click", function(params) {
+
+        const details = document.getElementById("details");
+
+        if (params.nodes.length > 0) {
+
+            const selected = allNodes.find(
+                node => String(node.id) === String(params.nodes[0])
+            );
+
+            if (selected) {
+                showNodeDetails(selected);
+            }
+
+        } else if (params.edges.length > 0) {
+
+            const selected = allEdges.find(
+                edge => String(edge.id) === String(params.edges[0])
+            );
+
+            if (selected) {
+                showEdgeDetails(selected);
+            }
+
+        }
+
+    });
+
+}
+
+function showNodeDetails(node) {
+
+    const details = document.getElementById("details");
+
+    details.innerHTML = `
+        <h6 class="cyan">${escapeHTML(node.label || "Network Node")}</h6>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <small>Node Type</small>
+                <strong>${escapeHTML(node.group || "Unknown")}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Transactions</small>
+                <strong>${formatNumber(node.transactions)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Fraud Flagged</small>
+                <strong class="red">${formatNumber(node.fraud_count)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>High Risk</small>
+                <strong class="orange">${formatNumber(node.high_risk_count)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Total Amount</small>
+                <strong>${formatCurrency(node.total_amount)}</strong>
+            </div>
+
+        </div>
+    `;
+
+}
+
+function showEdgeDetails(edge) {
+
+    const details = document.getElementById("details");
+
+    details.innerHTML = `
+        <h6 class="cyan">Customer - Location Connection</h6>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <small>Transactions</small>
+                <strong>${formatNumber(edge.transactions)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Fraud Flagged</small>
+                <strong class="red">${formatNumber(edge.fraud_count)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>High Risk</small>
+                <strong class="orange">${formatNumber(edge.high_risk_count)}</strong>
+            </div>
+
+            <div class="detail-item">
+                <small>Total Amount</small>
+                <strong>${formatCurrency(edge.total_amount)}</strong>
+            </div>
+
+        </div>
+    `;
+
+}
+
+function formatNumber(value) {
+    return Number(value || 0).toLocaleString("en-IN");
+}
+
+function formatCurrency(value) {
+    return "₹" + Number(value || 0).toLocaleString("en-IN", {
+        maximumFractionDigits: 2
+    });
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+
+    });
+
+}
+
+function applyFilter() {
+
+    const filter =
+        document.getElementById("networkFilter").value;
+
+    const search =
+        document.getElementById("nodeSearch").value
+        .trim()
+        .toLowerCase();
+
+    let filteredEdges = [...allEdges];
+
+    if (filter === "fraud") {
+
+        filteredEdges = filteredEdges.filter(
+            edge => Number(edge.fraud_count || 0) > 0
+        );
+
+    }
+
+    if (filter === "high") {
+
+        filteredEdges = filteredEdges.filter(
+            edge => Number(edge.high_risk_count || 0) > 0
+        );
+
+    }
+
+    let connectedIds = new Set();
+
+    filteredEdges.forEach(edge => {
+        connectedIds.add(edge.from);
+        connectedIds.add(edge.to);
+    });
+
+    let filteredNodes = allNodes.filter(node => {
+
+        const matchesSearch =
+            !search ||
+            String(node.label || "").toLowerCase().includes(search);
+
+        const matchesConnection =
+            filter === "all" || connectedIds.has(node.id);
+
+        return matchesSearch && matchesConnection;
+
+    });
+
+    if (search) {
+
+        const matchingIds = new Set(
+            filteredNodes.map(node => node.id)
+        );
+
+        filteredEdges = filteredEdges.filter(
+            edge =>
+                matchingIds.has(edge.from) &&
+                matchingIds.has(edge.to)
+        );
+
+    }
+
+    renderNetwork(filteredNodes, filteredEdges);
+
+}
+
+function updateConnectionTable(edges) {
+
+    const tbody = document.getElementById("connectionTable");
+
+    if (!edges.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center">
+                    No connection data available.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = edges.slice(0, 15).map(edge => {
+
+        const fraud = Number(edge.fraud_count || 0);
+        const high = Number(edge.high_risk_count || 0);
+
+        let risk = "LOW";
+        let riskClass = "risk-low";
+
+        if (fraud > 0) {
+            risk = "FRAUD FLAGGED";
+            riskClass = "risk-critical";
+        } else if (high > 0) {
+            risk = "HIGH RISK";
+            riskClass = "risk-high";
+        }
+
+        const connection =
+            String(edge.from) + " ↔ " + String(edge.to);
+
+        return `
+            <tr>
+
+                <td>${escapeHTML(connection)}</td>
+
+                <td>${formatNumber(edge.transactions)}</td>
+
+                <td class="red">${formatNumber(fraud)}</td>
+
+                <td class="orange">${formatNumber(high)}</td>
+
+                <td>${formatCurrency(edge.total_amount)}</td>
+
+                <td>
+                    <span class="risk-badge ${riskClass}">
+                        ${risk}
+                    </span>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+function resetNetwork() {
+
+    document.getElementById("networkFilter").value = "all";
+    document.getElementById("nodeSearch").value = "";
+
+    document.getElementById("details").innerHTML = `
+        <div class="insight-text">
+            Select any customer or location node to view its transaction intelligence.
+        </div>
+    `;
+
+    renderNetwork(allNodes, allEdges);
+
+}
+
+loadNetwork();
+
+</script>
+
+</body>
+</html>

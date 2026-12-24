@@ -1,0 +1,1098 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureBank AI | Intelligence Center</title>
+<link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='favicon.svg') }}">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg:#f4f7fb;
+    --surface:#ffffff;
+    --navy:#101c35;
+    --blue:#315efb;
+    --text:#18243b;
+    --muted:#8490a5;
+    --border:#e9edf4;
+    --green:#0e9f78;
+    --red:#e34c62;
+    --orange:#e99a38;
+}
+
+* {margin:0;padding:0;box-sizing:border-box}
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+button,input,select {font:inherit}
+
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 245px;
+    height: 100vh;
+    background: var(--navy);
+    color: white;
+    padding: 27px 18px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+
+    /* Sidebar scrolling */
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+    flex-shrink: 0;
+
+    /* Smooth scrolling */
+    scroll-behavior: smooth;
+
+    /* Firefox scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: #475569 var(--navy);
+}
+
+/* Chrome and Edge scrollbar */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: var(--navy);
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #38bdf8;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 10px 35px;
+}
+
+.brand-icon {
+    width:42px;height:42px;
+    border-radius:13px;
+    background:linear-gradient(135deg,#4777ff,#20c5ad);
+    display:grid;
+    place-items:center;
+    font-size:22px;
+}
+
+.brand h2 {font-size:19px;font-weight:800}
+.brand p {font-size:10px;color:#91a2c3;letter-spacing:1.5px}
+
+.nav-label {
+    color:#7788a8;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.7px;
+    padding:12px;
+}
+
+.nav-link {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    color:#b6c3dc;
+    text-decoration:none;
+    padding:13px 14px;
+    border-radius:10px;
+    margin:3px 0;
+    font-size:13px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.nav-link:hover,.nav-link.active {
+    background:#233659;
+    color:white;
+}
+
+.nav-link.active {border-left:3px solid #5c8bff}
+
+.sidebar-bottom {
+    margin-top:auto;
+    background:#1c2b49;
+    border:1px solid #30415f;
+    padding:15px;
+    border-radius:12px;
+}
+
+.sidebar-bottom p {font-size:11px;color:#a8b7d2;line-height:1.6}
+.sidebar-bottom strong {color:#fff}
+
+.main {
+    margin-left:245px;
+    padding:30px 36px;
+    max-width:1800px;
+}
+
+.topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.topbar h1 {
+    font-family:'Manrope',sans-serif;
+    font-size:25px;
+    font-weight:800;
+}
+
+.topbar p {color:var(--muted);font-size:13px;margin-top:5px}
+
+.top-actions {display:flex;align-items:center;gap:12px}
+
+.system-status {
+    display:flex;align-items:center;gap:8px;
+    background:#e8f8f2;color:#138461;
+    padding:10px 14px;border-radius:30px;
+    font-size:11px;font-weight:800;
+}
+
+.dot {
+    height:8px;width:8px;border-radius:50%;
+    background:#18b987;
+    box-shadow:0 0 0 4px #c9f2e4;
+}
+
+.profile {
+    height:39px;width:39px;border-radius:50%;
+    background:#dce7ff;color:#315efb;
+    display:grid;place-items:center;font-weight:800;
+}
+
+.hero {
+    background:linear-gradient(110deg,#172c53,#244b91 70%,#3164bd);
+    color:white;
+    padding:28px 32px;
+    border-radius:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    overflow:hidden;
+    position:relative;
+    margin-bottom:25px;
+}
+
+.hero:after {
+    content:'';
+    position:absolute;
+    width:270px;height:270px;
+    border:1px solid #ffffff20;
+    border-radius:50%;
+    right:8%;top:-145px;
+    box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05;
+}
+
+.hero h2 {font-size:23px;margin-bottom:9px}
+.hero p {color:#c4d5f2;font-size:13px;line-height:1.7}
+
+.hero-tag {
+    background:#ffffff1c;
+    border:1px solid #ffffff35;
+    border-radius:8px;
+    padding:11px 15px;
+    font-size:12px;
+    white-space:nowrap;
+    position:relative;
+    z-index:1;
+}
+
+.section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:26px 0 15px;
+}
+
+.section-heading h3 {font-size:16px;font-weight:800}
+.section-heading span {font-size:11px;color:var(--muted)}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+}
+
+.stat-card {
+    background:white;
+    padding:20px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow:0 3px 12px #1b315008;
+}
+
+.stat-top {display:flex;justify-content:space-between;align-items:center}
+
+.stat-icon {
+    height:39px;width:39px;
+    border-radius:11px;
+    display:grid;place-items:center;
+    font-size:18px;
+}
+
+.blue {background:#edf2ff}
+.green {background:#e8f8f1}
+.red {background:#fff0f1}
+.orange {background:#fff5e8}
+
+.stat-label {font-size:12px;color:var(--muted);font-weight:600}
+.stat-value {font-size:27px;font-weight:800;margin-top:15px;letter-spacing:-1px}
+.stat-note {font-size:10px;color:var(--muted);margin-top:7px}
+
+.content-grid {
+    display:grid;
+    grid-template-columns:minmax(0,1.4fr) minmax(310px,.8fr);
+    gap:20px;
+    align-items:start;
+}
+
+.card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:23px;
+    box-shadow:0 3px 12px #1b315008;
+}
+
+.card-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+    gap:10px;
+}
+
+.card-header h3 {font-size:16px;font-weight:800}
+.card-subtitle {font-size:11px;color:var(--muted);margin-bottom:23px}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:17px;
+}
+
+.form-group {display:flex;flex-direction:column;gap:8px}
+.form-group.full {grid-column:1/-1}
+
+label {font-size:11px;font-weight:800;color:#45536a}
+
+input,select {
+    width:100%;
+    height:43px;
+    border:1px solid #e1e6ef;
+    border-radius:8px;
+    padding:0 12px;
+    outline:none;
+    color:#26354e;
+    background:#fff;
+    font-size:12px;
+}
+
+input:focus,select:focus {
+    border-color:#5278ff;
+    box-shadow:0 0 0 3px #5278ff15;
+}
+
+.analyze-btn {
+    width:100%;
+    border:0;
+    border-radius:9px;
+    height:48px;
+    background:linear-gradient(100deg,#315efb,#4779ff);
+    color:white;
+    font-size:13px;
+    font-weight:800;
+    margin-top:22px;
+    cursor:pointer;
+    box-shadow:0 6px 15px #315efb30;
+    transition:.2s;
+}
+
+.analyze-btn:hover {transform:translateY(-2px)}
+
+.result-box {
+    border:1px dashed #dce3ee;
+    background:#f9fbfe;
+    padding:25px 18px;
+    border-radius:12px;
+    text-align:center;
+    margin-top:15px;
+}
+
+.result-icon {font-size:36px;margin-bottom:12px}
+.result-box h4 {font-size:15px;margin-bottom:8px}
+.result-box p {font-size:12px;color:var(--muted);line-height:1.7}
+
+.result {
+    padding:20px;
+    border-radius:12px;
+    margin-top:15px;
+    overflow-wrap:anywhere;
+}
+
+.result.fraud {background:#fff1f2;border:1px solid #fecdd3;color:#991b1b}
+.result.legitimate {background:#edfcf4;border:1px solid #bbf7d0;color:#166534}
+.result.error {background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
+
+.result-badge {
+    display:inline-block;
+    font-size:10px;font-weight:800;
+    padding:7px 11px;
+    border-radius:30px;
+    margin-bottom:13px;
+    background:#ffffffa8;
+}
+
+.result h4 {font-size:16px;margin-bottom:9px}
+.result p {font-size:12px;line-height:1.7}
+
+.probability-area {
+    margin-top:20px;
+    padding-top:17px;
+    border-top:1px solid #00000012;
+}
+
+.probability-number {font-size:30px;font-weight:800;margin:8px 0}
+
+.progress {
+    height:10px;background:#e5eaf1;
+    border-radius:20px;overflow:hidden;
+}
+
+.progress-bar {height:100%;border-radius:20px}
+.fraud-bar {background:#e34c62}
+.safe-bar {background:#0e9f78}
+
+.result-note {
+    font-size:11px!important;
+    margin-top:10px;
+    opacity:.8;
+}
+
+.info-box {
+    background:#eef4ff;
+    border:1px solid #dbe7ff;
+    border-radius:10px;
+    padding:14px;
+    color:#36568f;
+    font-size:11px;
+    line-height:1.7;
+    margin-top:20px;
+}
+
+.risk-list {display:flex;flex-direction:column;gap:14px}
+.risk-row {display:flex;justify-content:space-between;align-items:center}
+.risk-row span {font-size:12px;color:#66738a}
+.risk-row strong {font-size:13px}
+.risk-indicator {height:7px;background:#edf0f5;border-radius:20px;margin-top:8px;overflow:hidden}
+.risk-fill {height:100%;border-radius:20px}
+
+.quick-links {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:22px;
+}
+
+.quick-link {
+    text-decoration:none;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    font-size:11px;
+    font-weight:700;
+    color:#3b5c9b;
+    background:#f9fbff;
+    text-align:center;
+}
+
+.quick-link:hover {background:#edf3ff}
+
+/* RECENT TRANSACTION INVESTIGATION */
+
+.transaction-section {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:23px;
+    margin-top:25px;
+    box-shadow:0 3px 12px #1b315008;
+}
+
+.transaction-table-wrapper {
+    width:100%;
+    overflow-x:auto;
+}
+
+.transaction-table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:700px;
+}
+
+.transaction-table th {
+    text-align:left;
+    padding:14px 12px;
+    color:#8490a5;
+    font-size:10px;
+    font-weight:800;
+    border-bottom:1px solid var(--border);
+}
+
+.transaction-table td {
+    padding:15px 12px;
+    font-size:12px;
+    border-bottom:1px solid #f0f2f6;
+    color:#45536a;
+}
+
+.transaction-table tr:last-child td {border-bottom:none}
+
+.transaction-id {
+    color:#315efb!important;
+    font-weight:800;
+}
+
+.transaction-risk {
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.risk-high,.risk-critical {
+    background:#fff0f1;
+    color:#e34c62;
+}
+
+.risk-medium {
+    background:#fff5e8;
+    color:#c17b20;
+}
+
+.risk-low {
+    background:#e8f8f1;
+    color:#0e9f78;
+}
+
+.view-details-btn {
+    display:inline-block;
+    padding:8px 12px;
+    background:#edf2ff;
+    color:#315efb;
+    border-radius:7px;
+    text-decoration:none;
+    font-size:10px;
+    font-weight:800;
+    white-space:nowrap;
+}
+
+.view-details-btn:hover {
+    background:#315efb;
+    color:white;
+}
+
+.empty-transactions {
+    text-align:center;
+    padding:35px 15px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.footer {
+    text-align:center;
+    color:#98a2b3;
+    font-size:10px;
+    padding:30px 10px 10px;
+}
+
+@media(max-width:1150px) {
+    .stats {grid-template-columns:repeat(2,1fr)}
+    .content-grid {grid-template-columns:1fr}
+}
+
+@media(max-width:800px) {
+    .sidebar {width:65px;padding:20px 8px}
+    .brand {padding:0 4px 30px}
+    .brand-text,.nav-label,.nav-link span,.sidebar-bottom {display:none}
+    .brand-icon {width:45px;height:45px}
+    .nav-link {justify-content:center;padding:14px 5px;font-size:17px}
+    .main {margin-left:65px;padding:22px 16px}
+    .hero {padding:23px;align-items:flex-start;flex-direction:column}
+}
+
+@media(max-width:550px) {
+    .stats {grid-template-columns:1fr 1fr;gap:9px}
+    .stat-card {padding:14px}
+    .stat-value {font-size:21px}
+    .topbar h1 {font-size:19px}
+    .top-actions .system-status {font-size:0;padding:11px}
+    .form-grid {grid-template-columns:1fr}
+    .form-group.full {grid-column:auto}
+    .card {padding:17px}
+    .transaction-section {padding:15px}
+    .main {padding:17px 11px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div class="brand-text">
+            <h2>SecureBank AI</h2>
+            <p>INTELLIGENCE CENTER</p>
+        </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a class="nav-link active" href="/">▦ <span>Overview</span></a>
+    <a class="nav-link" href="/history">▤ <span>Transactions</span></a>
+    <a class="nav-link" href="/alerts">⚠ <span>Fraud Alerts</span></a>
+    <a class="nav-link" href="/analytics">▥ <span>Analytics</span></a>
+    <a class="nav-link" href="/model-performance">◈ <span>AI Model</span></a>
+    <a class="nav-link" href="/live-monitoring">📡 <span>Live Monitoring</span></a>
+    <a class="nav-link" href="/global-fraud-map">🌍 <span>Global Fraud Map</span></a>
+    <a class="nav-link" href="/fraud-network">
+        🕸️ <span>Fraud Network Detection</span>
+    </a>
+    <a class="nav-link" href="/ai-investigation">
+        🤖 <span>AI Investigation Assistant</span>
+    </a>
+    <a class="nav-link" href="/ai-investigation-history">
+        📚 <span>AI Investigation History</span>
+    </a>
+    <div class="nav-label">SYSTEM</div>
+    <a class="nav-link" href="/health">● <span>System Health</span></a>
+
+    <div class="sidebar-bottom">
+        <p><strong>SecureBank AI</strong></p>
+        <p>Machine learning powered transaction risk analysis.</p>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Intelligence Dashboard</h1>
+            <p>Banking fraud detection and transaction monitoring</p>
+        </div>
+
+        <div class="top-actions">
+            <div class="system-status">
+                <span class="dot"></span> SYSTEM ONLINE
+            </div>
+            <div class="profile">AI</div>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div>
+            <h2>Welcome to SecureBank Intelligence</h2>
+            <p>
+                Monitor transactions, analyze suspicious activities and identify potential fraud<br>
+                using your trained machine learning model.
+            </p>
+        </div>
+        <div class="hero-tag">✦ AI FRAUD DETECTION ENGINE</div>
+    </section>
+
+    <!-- SYSTEM OVERVIEW -->
+
+    <div class="section-heading">
+        <h3>System Overview</h3>
+        <span>Based on recorded transaction history</span>
+    </div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Transactions</span>
+                <div class="stat-icon blue">▤</div>
+            </div>
+            <div class="stat-value">{{ stats.get('total_transactions', 0) }}</div>
+            <div class="stat-note">All analyzed transactions</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Fraud Detected</span>
+                <div class="stat-icon red">⚠</div>
+            </div>
+            <div class="stat-value">{{ stats.get('fraud_count', 0) }}</div>
+            <div class="stat-note">Transactions flagged as fraud</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Legitimate</span>
+                <div class="stat-icon green">✓</div>
+            </div>
+            <div class="stat-value">{{ stats.get('legitimate_count', 0) }}</div>
+            <div class="stat-note">Transactions not flagged</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Fraud Rate</span>
+                <div class="stat-icon orange">%</div>
+            </div>
+            <div class="stat-value">
+                {{ "%.2f"|format(stats.get('fraud_rate', 0)|float) }}%
+            </div>
+            <div class="stat-note">Share of flagged transactions</div>
+        </div>
+
+    </section>
+
+    <!-- RECENT TRANSACTIONS & INVESTIGATION -->
+
+    <section class="transaction-section">
+
+        <div class="card-header">
+            <h3>Recent Transactions & Investigation</h3>
+
+            <a href="/history"
+               style="color:#315efb;text-decoration:none;font-size:11px;font-weight:800">
+                View All Transactions →
+            </a>
+        </div>
+
+        <p class="card-subtitle">
+            Monitor recent transactions and investigate suspicious activities.
+        </p>
+
+        <div class="transaction-table-wrapper">
+
+            <table class="transaction-table">
+
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Prediction</th>
+                        <th>Risk Level</th>
+                        <th>Case Status</th>
+                        <th>Investigation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% set recent = stats.get('recent_transactions', []) %}
+
+                    {% if recent %}
+
+                        {% for transaction in recent %}
+
+                        {% set risk = transaction.get('risk_level', 'LOW')|upper %}
+
+                        <tr>
+
+                            <td class="transaction-id">
+                                {{ transaction.get('transaction_id', 'N/A') }}
+                            </td>
+
+                            <td>
+                                {{ transaction.get('customer_id', 'N/A') }}
+                            </td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(transaction.get('amount', 0)|float) }}
+                            </td>
+
+                            <td>
+                                {{ transaction.get('prediction', 'N/A') }}
+                            </td>
+
+                            <td>
+                                <span class="transaction-risk
+                                    {% if risk == 'CRITICAL' %}risk-critical
+                                    {% elif risk == 'HIGH' %}risk-high
+                                    {% elif risk == 'MEDIUM' %}risk-medium
+                                    {% else %}risk-low{% endif %}">
+                                    {{ risk }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ transaction.get('case_status', 'Open') }}
+                            </td>
+
+                            <td>
+                                <a class="view-details-btn"
+                                   href="{{ url_for('transaction_details', transaction_id=transaction.get('transaction_id')) }}">
+                                    View Details →
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-transactions">
+                                    <div style="font-size:30px;margin-bottom:10px">📋</div>
+                                    <strong>No Transactions Available</strong>
+                                    <p style="margin-top:7px">
+                                        Analyze your first transaction to see it here.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- TRANSACTION INTELLIGENCE CENTER -->
+
+    <div class="section-heading">
+        <h3>Transaction Intelligence Center</h3>
+        <span>AI-powered analysis</span>
+    </div>
+
+    <section class="content-grid">
+
+        <div class="card">
+
+            <div class="card-header">
+                <h3>Analyze New Transaction</h3>
+                <span style="font-size:10px;color:#315efb;font-weight:800">
+                    ● LIVE ANALYSIS
+                </span>
+            </div>
+
+            <p class="card-subtitle">
+                Enter transaction information to calculate its estimated fraud risk.
+            </p>
+
+            <form action="/predict" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="amount">Transaction Amount (₹)</label>
+                        <input type="number" id="amount" name="amount"
+                               min="0" step="any"
+                               placeholder="Enter amount" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_type">Transaction Type</label>
+                        <select id="transaction_type" name="transaction_type" required>
+                            <option value="">Select type</option>
+                            <option value="UPI">UPI</option>
+                            <option value="ATM">ATM</option>
+                            <option value="NEFT">NEFT</option>
+                            <option value="IMPS">IMPS</option>
+                            <option value="CARD">CARD</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="device_type">Device Type</label>
+                        <select id="device_type" name="device_type" required>
+                            <option value="">Select device</option>
+                            <option value="Mobile">Mobile</option>
+                            <option value="Desktop">Desktop</option>
+                            <option value="ATM">ATM</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Transaction Location</label>
+                        <input type="text" id="location" name="location"
+                               placeholder="e.g. Bhubaneswar" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_hour">Transaction Hour</label>
+                        <select id="transaction_hour" name="transaction_hour" required>
+                            <option value="">Select hour</option>
+                            {% for hour in range(24) %}
+                            <option value="{{ hour }}">
+                                {{ "%02d"|format(hour) }}:00
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account_balance">Account Balance (₹)</label>
+                        <input type="number" id="account_balance" name="account_balance"
+                               min="0" step="any" placeholder="Account balance" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="previous_amount">Previous Transaction (₹)</label>
+                        <input type="number" id="previous_amount" name="previous_amount"
+                               min="0" step="any" placeholder="Previous amount" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction_frequency">Transaction Frequency</label>
+                        <input type="number" id="transaction_frequency"
+                               name="transaction_frequency" min="0" step="1"
+                               placeholder="Number of transactions" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="is_new_device">New Device?</label>
+                        <select id="is_new_device" name="is_new_device" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="is_new_location">New Location?</label>
+                        <select id="is_new_location" name="is_new_location" required>
+                            <option value="">Select option</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button class="analyze-btn" type="submit">
+                    ✦ Analyze Transaction & Calculate Risk
+                </button>
+
+            </form>
+        </div>
+
+        <!-- AI RESULT -->
+
+        <div>
+
+            <div class="card">
+
+                <div class="card-header">
+                    <h3>AI Analysis Result</h3>
+                </div>
+
+                <p class="card-subtitle">Machine learning prediction output</p>
+
+                {% if prediction %}
+
+                    {% set fraud_probability = probability|float if probability is defined and probability is not none else -1 %}
+
+                    {% if alert_type == "fraud" or "FRAUD" in prediction|upper %}
+
+                    <div class="result fraud">
+                        <span class="result-badge">🚨 FRAUD ALERT</span>
+                        <h4>Suspicious Transaction Detected</h4>
+                        <p>{{ prediction }}</p>
+
+                        {% if fraud_probability >= 0 %}
+                        <div class="probability-area">
+                            <p>Estimated Fraud Probability</p>
+                            <div class="probability-number">
+                                {{ "%.2f"|format(fraud_probability) }}%
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar fraud-bar"
+                                     style="width:{{ [[fraud_probability,0]|max,100]|min }}%">
+                                </div>
+                            </div>
+                            <p class="result-note">
+                                Model-estimated probability, not proof of fraud.
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        {% if alert_message %}
+                        <p style="margin-top:15px">
+                            <strong>Risk Explanation:</strong><br>
+                            {{ alert_message }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    {% elif alert_type == "legitimate" or "LEGITIMATE" in prediction|upper %}
+
+                    <div class="result legitimate">
+                        <span class="result-badge">✓ LEGITIMATE CLASSIFICATION</span>
+                        <h4>No Fraud Flagged</h4>
+                        <p>{{ prediction }}</p>
+
+                        {% if fraud_probability >= 0 %}
+                        <div class="probability-area">
+                            <p>Estimated Fraud Probability</p>
+                            <div class="probability-number">
+                                {{ "%.2f"|format(fraud_probability) }}%
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar safe-bar"
+                                     style="width:{{ [[fraud_probability,0]|max,100]|min }}%">
+                                </div>
+                            </div>
+                            <p class="result-note">
+                                This model output does not guarantee transaction safety.
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        {% if alert_message %}
+                        <p style="margin-top:15px">
+                            <strong>Explanation:</strong><br>
+                            {{ alert_message }}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    {% else %}
+
+                    <div class="result error">
+                        <h4>Unable to Analyze</h4>
+                        <p>{{ prediction }}</p>
+                    </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                <div class="result-box">
+                    <div class="result-icon">🛡️</div>
+                    <h4>Ready for Transaction Analysis</h4>
+                    <p>
+                        Submit transaction information to receive an AI-based
+                        fraud prediction and risk estimate.
+                    </p>
+                </div>
+
+                {% endif %}
+
+                <div class="info-box">
+                    <strong>ⓘ Important Information</strong><br>
+                    This educational project uses a machine learning model
+                    trained on synthetic data. A high probability does not
+                    prove fraud, and a low probability does not guarantee safety.
+                </div>
+
+            </div>
+
+            <!-- RISK MONITORING -->
+
+            <div class="card" style="margin-top:18px">
+
+                <div class="card-header">
+                    <h3>Risk Monitoring</h3>
+                </div>
+
+                <p class="card-subtitle">Recorded high-risk activity</p>
+
+                <div class="risk-list">
+
+                    <div>
+                        <div class="risk-row">
+                            <span>High Risk Transactions</span>
+                            <strong>{{ stats.get('high_risk_count', 0) }}</strong>
+                        </div>
+                        <div class="risk-indicator">
+                            <div class="risk-fill"
+                                 style="width:70%;background:#e99a38">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="risk-row">
+                            <span>Critical Risk Transactions</span>
+                            <strong>{{ stats.get('critical_risk_count', 0) }}</strong>
+                        </div>
+                        <div class="risk-indicator">
+                            <div class="risk-fill"
+                                 style="width:45%;background:#e34c62">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="risk-row">
+                            <span>Average Risk Score</span>
+                            <strong>
+                                {{ "%.2f"|format(stats.get('avg_risk_score', 0)|float) }}/100
+                            </strong>
+                        </div>
+                        <div class="risk-indicator">
+                            <div class="risk-fill"
+                                 style="width:{{ [[stats.get('avg_risk_score',0)|float,0]|max,100]|min }}%;background:#4779ff">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="quick-links">
+                    <a class="quick-link" href="/history">📋 Transactions</a>
+                    <a class="quick-link" href="/alerts">🚨 Fraud Alerts</a>
+                    <a class="quick-link" href="/analytics">📊 Analytics</a>
+                    <a class="quick-link" href="/model-performance">🤖 Model Metrics</a>
+                    <a class="quick-link" href="/live-monitoring">📡 Live Monitoring</a>
+                    <a class="quick-link" href="/global-fraud-map">🌍 Global Fraud Map</a>
+                    <a class="quick-link" href="/fraud-network">
+                        🕸️ Fraud Network Detection
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        SecureBank AI · Intelligent Banking Fraud Detection<br>
+        Educational demonstration using a synthetic dataset.
+    </footer>
+
+</main>
+
+</body>
+</html>

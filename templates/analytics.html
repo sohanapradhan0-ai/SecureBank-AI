@@ -1,0 +1,1497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Fraud Analytics | SecureBank AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #101d35;
+            --blue: #2563eb;
+            --text: #172033;
+            --muted: #8290a5;
+            --border: #e7edf5;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --red: #dc2626;
+            --green: #16a34a;
+            --purple: #7c3aed;
+            --orange: #ea580c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        header {
+            background: linear-gradient(120deg, #0b1425, #19365c);
+            color: white;
+            padding: 21px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, .12);
+        }
+
+        .brand h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .brand p {
+            color: #aebed4;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #e5edf9;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 30px auto;
+            padding: 0 25px;
+        }
+
+        .top-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .top-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+        }
+
+        .top-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            border: 1px solid var(--border);
+            background: white;
+            color: #344054;
+            padding: 11px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+            transform: translateY(-1px);
+        }
+
+        .action-btn.primary {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .action-btn.primary:hover {
+            background: #1d4ed8;
+        }
+
+        .status-strip {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 13px 17px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background: #16a34a;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px #dcfce7;
+        }
+
+        .status-right {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            min-width: 0;
+            box-shadow: 0 4px 15px rgba(15,23,42,.035);
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 25px rgba(15,23,42,.07);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 17px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.5;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .stat-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .icon-red {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .icon-green {
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .icon-purple {
+            color: #7c3aed;
+            background: #f5f3ff;
+        }
+
+        .icon-orange {
+            color: #ea580c;
+            background: #fff7ed;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-footer {
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 30px 0 16px;
+        }
+
+        .section-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .section-heading span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 21px;
+            min-width: 0;
+            box-shadow: 0 4px 15px rgba(15,23,42,.035);
+        }
+
+        .chart-card.full {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .chart-header h4 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .chart-header p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+            margin-top: 5px;
+        }
+
+        .chart-tag {
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .chart-download {
+            border: 1px solid var(--border);
+            background: white;
+            color: #64748b;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chart-download:hover {
+            color: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+            width: 100%;
+        }
+
+        .chart-card.full .chart-container {
+            height: 315px;
+        }
+
+        .empty-message {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 25px;
+            background: #f8fafc;
+            border: 1px dashed #dbe3ed;
+            border-radius: 9px;
+        }
+
+        .insight-section {
+            margin-top: 25px;
+            background: linear-gradient(120deg, #101d35, #19365c);
+            border-radius: 14px;
+            padding: 25px;
+            color: white;
+        }
+
+        .insight-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .insight-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 18px;
+        }
+
+        .insight-heading span {
+            font-size: 10px;
+            color: #bfdbfe;
+            background: rgba(255,255,255,.1);
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .insight-item {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.1);
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .insight-item strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 9px;
+            color: #bfdbfe;
+        }
+
+        .insight-item span {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #e2e8f0;
+        }
+
+        .notice {
+            margin-top: 22px;
+            padding: 16px 18px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            color: #1e40af;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px 15px;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 1150px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 800px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card.full {
+                grid-column: auto;
+            }
+
+            .insight-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            .container {
+                padding: 0 13px;
+                margin-top: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .top-heading h2 {
+                font-size: 23px;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .header-actions button {
+                flex: 1;
+            }
+
+            .nav-links {
+                gap: 6px;
+            }
+
+            .nav-links a {
+                padding: 8px 10px;
+                font-size: 10px;
+            }
+
+            .chart-card {
+                padding: 15px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .chart-card.full .chart-container {
+                height: 270px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            header {
+                background: #101d35 !important;
+                print-color-adjust: exact;
+            }
+
+            .nav-links,
+            .header-actions,
+            .chart-download {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 15px auto;
+            }
+
+            .stat-card,
+            .chart-card,
+            .insight-section {
+                break-inside: avoid;
+                box-shadow: none;
+            }
+
+            .charts-grid {
+                gap: 12px;
+            }
+
+            footer {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set a = analytics|default({}, true) %}
+{% set s = stats|default({}, true) %}
+
+<header>
+    <div class="brand">
+        <h1>SecureBank AI</h1>
+        <p>Intelligent Banking Fraud Detection Platform</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/history">History</a>
+        <a href="/alerts">Alerts</a>
+        <a href="/analytics" class="active">Analytics</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="top-heading">
+        <div>
+            <div class="eyebrow">Intelligence & Monitoring Center</div>
+            <h2>Advanced Fraud Analytics</h2>
+            <p>Explore transaction behaviour, fraud predictions and risk patterns.</p>
+        </div>
+
+        <div class="header-actions">
+            <button class="action-btn" onclick="window.print()">
+                Print Report
+            </button>
+
+            <button class="action-btn primary" onclick="exportAnalyticsCSV()">
+                ↓ Export CSV
+            </button>
+        </div>
+    </section>
+
+    <section class="status-strip">
+        <div class="status-left">
+            <span class="status-dot"></span>
+            Saved Transaction Analytics
+        </div>
+
+        <div class="status-right">
+            Data is based on the currently saved transaction records
+        </div>
+    </section>
+
+    <!-- KPI CARDS -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Total Transactions</div>
+                <div class="stat-icon icon-blue">▤</div>
+            </div>
+
+            <div class="stat-value">
+                {{ a.get('total_transactions', s.get('total_transactions', 0)) }}
+            </div>
+
+            <div class="stat-footer">Total saved transaction records</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Fraud Predictions</div>
+                <div class="stat-icon icon-red">⚠</div>
+            </div>
+
+            <div class="stat-value">
+                {{ a.get('fraud_count', s.get('fraud_count', 0)) }}
+            </div>
+
+            <div class="stat-footer">Transactions flagged by the model</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Legitimate Predictions</div>
+                <div class="stat-icon icon-green">✓</div>
+            </div>
+
+            <div class="stat-value">
+                {{ a.get('legitimate_count', s.get('legitimate_count', 0)) }}
+            </div>
+
+            <div class="stat-footer">Transactions not flagged as fraud</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Fraud Prediction Rate</div>
+                <div class="stat-icon icon-orange">%</div>
+            </div>
+
+            <div class="stat-value">
+                {{ a.get('fraud_rate', 0) }}%
+            </div>
+
+            <div class="stat-footer">Share of saved records classified as fraud</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-label">Average Fraud Probability</div>
+                <div class="stat-icon icon-purple">◉</div>
+            </div>
+
+            <div class="stat-value">
+                {{ a.get('avg_fraud_probability', 0) }}%
+            </div>
+
+            <div class="stat-footer">Average model-estimated probability</div>
+        </div>
+
+    </section>
+
+    <!-- CHARTS -->
+
+    <section class="section-heading">
+        <h3>Fraud Intelligence Overview</h3>
+        <span>Interactive analytics visualizations</span>
+    </section>
+
+    <section class="charts-grid">
+
+        <div class="chart-card full">
+            <div class="chart-header">
+                <div>
+                    <h4>Fraud Trend Analysis</h4>
+                    <p>Daily fraud predictions from available transaction dates.</p>
+                </div>
+
+                <span class="chart-tag">TREND</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Fraud vs Legitimate</h4>
+                    <p>Distribution of saved transaction predictions.</p>
+                </div>
+
+                <button class="chart-download" onclick="downloadChart('predictionChart')">
+                    Download
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="predictionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Risk Level Distribution</h4>
+                    <p>Transactions across assigned risk categories.</p>
+                </div>
+
+                <button class="chart-download" onclick="downloadChart('riskChart')">
+                    Download
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Transactions by Type</h4>
+                    <p>Transaction volume grouped by payment type.</p>
+                </div>
+
+                <button class="chart-download" onclick="downloadChart('typeChart')">
+                    Download
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Location-wise Fraud Analysis</h4>
+                    <p>Fraud predictions grouped by transaction location.</p>
+                </div>
+
+                <button class="chart-download" onclick="downloadChart('locationChart')">
+                    Download
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="locationChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Hourly Fraud Activity</h4>
+                    <p>Fraud predictions grouped by transaction hour.</p>
+                </div>
+
+                <button class="chart-download" onclick="downloadChart('hourChart')">
+                    Download
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="hourChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Average Transaction Amount</h4>
+                    <p>Average transaction amount by prediction category.</p>
+                </div>
+
+                <button class="chart-download" onclick="downloadChart('amountChart')">
+                    Download
+                </button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="amountChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- AI INSIGHTS -->
+
+    <section class="insight-section">
+
+        <div class="insight-heading">
+            <h3>AI Analytics Summary</h3>
+            <span>MODEL-BASED INSIGHTS</span>
+        </div>
+
+        <div class="insight-grid">
+
+            <div class="insight-item">
+                <strong>Fraud Prediction Rate</strong>
+                <span>
+                    {{ a.get('fraud_rate', 0) }}% of saved transactions
+                    are classified as fraud by the current model.
+                </span>
+            </div>
+
+            <div class="insight-item">
+                <strong>Transaction Monitoring</strong>
+                <span>
+                    The dashboard summarizes transaction types, locations,
+                    hourly activity and assigned risk categories.
+                </span>
+            </div>
+
+            <div class="insight-item">
+                <strong>Model Probability</strong>
+                <span>
+                    Average estimated fraud probability is
+                    {{ a.get('avg_fraud_probability', 0) }}%.
+                    This is a model estimate, not a confirmed fraud rate.
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="notice">
+        <strong>Important Security Notice:</strong>
+        These visualizations summarize predictions from saved transaction history.
+        A transaction classified as fraudulent is not necessarily confirmed fraud.
+        Model probability is an estimate, not proof of fraud or a guarantee that a
+        transaction is safe. This educational project must not be used to make
+        real banking decisions.
+    </div>
+
+</main>
+
+<footer>
+    <p><strong>SecureBank AI</strong> — Advanced Banking Fraud Detection Project</p>
+    <p>Analytics are calculated from saved transaction history.</p>
+</footer>
+
+<script>
+
+    // Existing Flask analytics data.
+    const analyticsData = {{ a|tojson }};
+
+    const fraudCount = Number(analyticsData.fraud_count || 0);
+    const legitimateCount = Number(analyticsData.legitimate_count || 0);
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+    Chart.defaults.color = "#8290a5";
+
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 18;
+
+    const chartInstances = {};
+
+    function safeArray(value) {
+        return Array.isArray(value) ? value : [];
+    }
+
+    function showEmpty(canvasId, message) {
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) return;
+
+        const parent = canvas.parentElement;
+
+        canvas.style.display = "none";
+
+        const empty = document.createElement("div");
+        empty.className = "empty-message";
+        empty.textContent = message;
+
+        parent.appendChild(empty);
+    }
+
+    function createChart(canvasId, type, labels, datasets, extraOptions = {}) {
+
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) return;
+
+        labels = safeArray(labels);
+        datasets = safeArray(datasets);
+
+        const hasData =
+            labels.length > 0 &&
+            datasets.some(dataset =>
+                Array.isArray(dataset.data) &&
+                dataset.data.length > 0 &&
+                dataset.data.some(value =>
+                    Number.isFinite(Number(value)) &&
+                    Number(value) !== 0
+                )
+            );
+
+        if (!hasData) {
+            showEmpty(
+                canvasId,
+                "No data available yet. Analyze some transactions first."
+            );
+            return;
+        }
+
+        const defaultOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            animation: {
+                duration: 900
+            },
+
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "bottom"
+                },
+
+                tooltip: {
+                    backgroundColor: "#101d35",
+                    titleColor: "#ffffff",
+                    bodyColor: "#e2e8f0",
+                    padding: 12,
+                    cornerRadius: 8
+                }
+            }
+        };
+
+        const options = {
+            ...defaultOptions,
+            ...extraOptions,
+
+            plugins: {
+                ...defaultOptions.plugins,
+                ...(extraOptions.plugins || {})
+            },
+
+            scales: extraOptions.scales
+                ? extraOptions.scales
+                : undefined
+        };
+
+        chartInstances[canvasId] = new Chart(canvas, {
+            type: type,
+
+            data: {
+                labels: labels,
+                datasets: datasets
+            },
+
+            options: options
+        });
+    }
+
+    // 1. FRAUD TREND CHART
+
+    createChart(
+        "trendChart",
+        "line",
+
+        analyticsData.fraud_trend_labels || [],
+
+        [{
+            label: "Fraud Predictions",
+
+            data: analyticsData.fraud_trend_values || [],
+
+            borderColor: "#dc2626",
+            backgroundColor: "rgba(220,38,38,.12)",
+
+            fill: true,
+            tension: 0.38,
+
+            borderWidth: 3,
+
+            pointRadius: 4,
+            pointHoverRadius: 7,
+
+            pointBackgroundColor: "#dc2626",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 2
+        }],
+
+        {
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+
+    // 2. FRAUD VS LEGITIMATE
+
+    if (fraudCount + legitimateCount > 0) {
+
+        createChart(
+            "predictionChart",
+            "doughnut",
+
+            ["Fraud Predictions", "Legitimate Predictions"],
+
+            [{
+                data: [fraudCount, legitimateCount],
+
+                backgroundColor: [
+                    "#dc2626",
+                    "#16a34a"
+                ],
+
+                borderColor: "#ffffff",
+                borderWidth: 4,
+
+                hoverOffset: 9
+            }],
+
+            {
+                cutout: "68%"
+            }
+        );
+
+    } else {
+
+        showEmpty(
+            "predictionChart",
+            "No prediction records available yet."
+        );
+
+    }
+
+    // 3. RISK LEVEL DISTRIBUTION
+
+    createChart(
+        "riskChart",
+        "doughnut",
+
+        analyticsData.risk_labels || [],
+
+        [{
+            label: "Transactions",
+
+            data: analyticsData.risk_values || [],
+
+            backgroundColor: [
+                "#16a34a",
+                "#eab308",
+                "#f97316",
+                "#dc2626"
+            ],
+
+            borderColor: "#ffffff",
+            borderWidth: 4,
+
+            hoverOffset: 8
+        }],
+
+        {
+            cutout: "65%"
+        }
+    );
+
+    // 4. TRANSACTION TYPES
+
+    createChart(
+        "typeChart",
+        "bar",
+
+        analyticsData.type_labels || [],
+
+        [{
+            label: "Transactions",
+
+            data: analyticsData.type_values || [],
+
+            backgroundColor: "#2563eb",
+
+            borderRadius: 7,
+            borderSkipped: false,
+
+            maxBarThickness: 45
+        }],
+
+        {
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+
+    // 5. LOCATION-WISE FRAUD
+
+    createChart(
+        "locationChart",
+        "bar",
+
+        analyticsData.location_labels || [],
+
+        [{
+            label: "Fraud Predictions",
+
+            data: analyticsData.location_values || [],
+
+            backgroundColor: "#dc2626",
+
+            borderRadius: 7,
+            borderSkipped: false,
+
+            maxBarThickness: 32
+        }],
+
+        {
+            indexAxis: "y",
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+
+    // 6. HOURLY FRAUD ACTIVITY
+
+    createChart(
+        "hourChart",
+        "bar",
+
+        analyticsData.hour_labels || [],
+
+        [{
+            label: "Fraud Predictions",
+
+            data: analyticsData.hour_values || [],
+
+            backgroundColor: "#7c3aed",
+
+            borderRadius: 6,
+            borderSkipped: false,
+
+            maxBarThickness: 35
+        }],
+
+        {
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+
+    // 7. AVERAGE TRANSACTION AMOUNT
+
+    createChart(
+        "amountChart",
+        "bar",
+
+        analyticsData.amount_labels || [],
+
+        [{
+            label: "Average Amount (₹)",
+
+            data: analyticsData.amount_values || [],
+
+            backgroundColor: [
+                "#dc2626",
+                "#16a34a"
+            ],
+
+            borderRadius: 7,
+            borderSkipped: false,
+
+            maxBarThickness: 65
+        }],
+
+        {
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return "₹" + Number(context.raw).toLocaleString("en-IN");
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        callback: function(value) {
+                            return "₹" + Number(value).toLocaleString("en-IN");
+                        }
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+
+    // DOWNLOAD INDIVIDUAL CHART AS PNG
+
+    function downloadChart(chartId) {
+
+        const chart = chartInstances[chartId];
+
+        if (!chart) {
+            alert("This chart does not have enough data to download.");
+            return;
+        }
+
+        const link = document.createElement("a");
+
+        link.href = chart.toBase64Image();
+
+        link.download = chartId + "_securebank_ai.png";
+
+        link.click();
+    }
+
+    // EXPORT ANALYTICS DATA AS CSV
+
+    function exportAnalyticsCSV() {
+
+        const rows = [
+            ["SecureBank AI - Analytics Report"],
+            ["Generated At", new Date().toLocaleString()],
+            [],
+            ["Metric", "Value"],
+
+            ["Total Transactions", analyticsData.total_transactions || 0],
+            ["Fraud Predictions", analyticsData.fraud_count || 0],
+            ["Legitimate Predictions", analyticsData.legitimate_count || 0],
+            ["Fraud Prediction Rate", analyticsData.fraud_rate || 0],
+            ["Average Fraud Probability", analyticsData.avg_fraud_probability || 0],
+
+            [],
+            ["Fraud Trend"],
+            ["Date", "Fraud Predictions"]
+        ];
+
+        const trendLabels = safeArray(analyticsData.fraud_trend_labels);
+        const trendValues = safeArray(analyticsData.fraud_trend_values);
+
+        trendLabels.forEach((label, index) => {
+            rows.push([
+                label,
+                trendValues[index] ?? 0
+            ]);
+        });
+
+        rows.push([]);
+        rows.push(["Risk Distribution"]);
+        rows.push(["Risk Level", "Transactions"]);
+
+        safeArray(analyticsData.risk_labels).forEach((label, index) => {
+            rows.push([
+                label,
+                safeArray(analyticsData.risk_values)[index] ?? 0
+            ]);
+        });
+
+        rows.push([]);
+        rows.push(["Transaction Types"]);
+        rows.push(["Type", "Transactions"]);
+
+        safeArray(analyticsData.type_labels).forEach((label, index) => {
+            rows.push([
+                label,
+                safeArray(analyticsData.type_values)[index] ?? 0
+            ]);
+        });
+
+        rows.push([]);
+        rows.push(["Location-wise Fraud"]);
+        rows.push(["Location", "Fraud Predictions"]);
+
+        safeArray(analyticsData.location_labels).forEach((label, index) => {
+            rows.push([
+                label,
+                safeArray(analyticsData.location_values)[index] ?? 0
+            ]);
+        });
+
+        rows.push([]);
+        rows.push(["Hourly Fraud Activity"]);
+        rows.push(["Hour", "Fraud Predictions"]);
+
+        safeArray(analyticsData.hour_labels).forEach((label, index) => {
+            rows.push([
+                label,
+                safeArray(analyticsData.hour_values)[index] ?? 0
+            ]);
+        });
+
+        rows.push([]);
+        rows.push(["Average Transaction Amount"]);
+        rows.push(["Category", "Average Amount"]);
+
+        safeArray(analyticsData.amount_labels).forEach((label, index) => {
+            rows.push([
+                label,
+                safeArray(analyticsData.amount_values)[index] ?? 0
+            ]);
+        });
+
+        const csvContent = rows.map(row =>
+            row.map(value => {
+                let cell = String(value ?? "");
+
+                // Prevent spreadsheet formula interpretation.
+                if (/^[=+\-@\t\r]/.test(cell)) {
+                    cell = "'" + cell;
+                }
+
+                return '"' + cell.replace(/"/g, '""') + '"';
+            }).join(",")
+        ).join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csvContent],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "SecureBank_AI_Analytics_Report.csv";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+    }
+
+</script>
+
+</body>
+</html>

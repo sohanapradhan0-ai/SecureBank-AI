@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Transaction Investigation | SecureBank AI</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+    --bg:#080e1b;
+    --panel:#111c30;
+    --card:#0b1527;
+    --border:#263650;
+    --blue:#60a5fa;
+    --cyan:#38bdf8;
+    --muted:#91a3bd;
+    --red:#fb7185;
+    --green:#34d399;
+    --yellow:#fbbf24;
+}
+
+body{
+    margin:0;
+    background:
+        radial-gradient(circle at 85% 0%,#152b4c 0%,transparent 30%),
+        var(--bg);
+    color:#e8edf7;
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+}
+
+.navbar{
+    background:#101a2d;
+    border-bottom:1px solid var(--border);
+    padding:16px 5%;
+}
+
+.brand{
+    color:var(--blue);
+    font-size:21px;
+    font-weight:800;
+    text-decoration:none;
+}
+
+.nav-links{
+    display:flex;
+    gap:23px;
+    flex-wrap:wrap;
+}
+
+.nav-links a{
+    color:#aab8ce;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:600;
+}
+
+.nav-links a:hover{color:var(--cyan)}
+
+.container-main{
+    max-width:1280px;
+    margin:35px auto;
+    padding:0 20px;
+}
+
+.page-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:27px;
+}
+
+.page-heading h1{
+    font-size:28px;
+    font-weight:800;
+    margin-bottom:8px;
+}
+
+.muted{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.panel{
+    background:linear-gradient(145deg,#142238,#101a2b);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:24px;
+    margin-bottom:22px;
+    box-shadow:0 12px 30px rgba(0,0,0,.15);
+}
+
+.panel-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:21px;
+}
+
+.panel-heading h5{
+    font-weight:750;
+    font-size:16px;
+    margin:0;
+}
+
+.panel-tag{
+    color:var(--cyan);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.metric{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    height:100%;
+    transition:.2s;
+}
+
+.metric:hover{
+    border-color:#3b82f6;
+    transform:translateY(-3px);
+}
+
+.metric-label{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.5px;
+    margin-bottom:12px;
+}
+
+.metric-value{
+    font-size:26px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+}
+
+.blue{color:var(--blue)}
+.red{color:var(--red)}
+.green{color:var(--green)}
+.yellow{color:var(--yellow)}
+
+.risk-badge{
+    display:inline-block;
+    padding:8px 14px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:800;
+}
+
+.risk-critical,.risk-high{
+    background:#4b1d2b;
+    color:#fb7185;
+    border:1px solid #713044;
+}
+
+.risk-medium{
+    background:#49351a;
+    color:#fbbf24;
+    border:1px solid #715321;
+}
+
+.risk-low{
+    background:#123c34;
+    color:#34d399;
+    border:1px solid #23634f;
+}
+
+.risk-unknown{
+    background:#263650;
+    color:#cbd5e1;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+}
+
+.info-item{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:17px;
+    border-radius:10px;
+    min-width:0;
+    transition:.2s;
+}
+
+.info-item:hover{border-color:#3b82f6}
+
+.info-label{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:600;
+    margin-bottom:9px;
+}
+
+.info-value{
+    font-size:14px;
+    font-weight:700;
+    overflow-wrap:anywhere;
+}
+
+.progress{
+    height:12px;
+    background:#263650;
+    border-radius:20px;
+    margin-top:14px;
+}
+
+.progress-bar{border-radius:20px}
+
+.reason{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:11px;
+    font-size:13px;
+    color:#d2deee;
+    line-height:1.7;
+}
+
+.reason-dot{
+    color:var(--yellow);
+    font-weight:900;
+    margin-right:9px;
+}
+
+.explain-card{
+    background:#17243b;
+    border:1px solid #293e5b;
+    border-radius:13px;
+    padding:19px;
+    margin-bottom:14px;
+}
+
+.explain-card h6{
+    font-weight:700;
+    margin:0;
+}
+
+.explain-card p{
+    color:#cbd5e1;
+    font-size:13px;
+    line-height:1.7;
+    margin:12px 0 0;
+}
+
+.form-select{
+    background-color:#0b1527;
+    border:1px solid #344663;
+    color:#e8edf7;
+    padding:12px;
+}
+
+.form-select:focus{
+    background-color:#0b1527;
+    color:white;
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(96,165,250,.12);
+}
+
+.btn-main{
+    background:#2563eb;
+    border:none;
+    color:white;
+    padding:12px 19px;
+    border-radius:8px;
+    font-weight:700;
+}
+
+.btn-main:hover{
+    background:#1d4ed8;
+    color:white;
+}
+
+.btn-back,.btn-action{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    color:#cbd5e1;
+    border:1px solid #344663;
+    padding:10px 15px;
+    border-radius:8px;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:600;
+    background:#17243b;
+    cursor:pointer;
+}
+
+.btn-back:hover,.btn-action:hover{
+    background:#233750;
+    color:white;
+}
+
+.btn-copy{color:var(--cyan)}
+.btn-print{color:var(--green)}
+
+.notice{
+    background:#172b46;
+    border:1px solid #294a70;
+    color:#bfdbfe;
+    padding:16px;
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.7;
+}
+
+.status-indicator{
+    display:inline-block;
+    width:8px;
+    height:8px;
+    background:var(--green);
+    border-radius:50%;
+    margin-right:7px;
+}
+
+.footer{
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:30px 0;
+}
+
+@media(max-width:850px){
+    .info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:600px){
+    .container-main{padding:0 12px}
+    .info-grid{grid-template-columns:1fr}
+    .page-heading h1{font-size:23px}
+    .panel{padding:17px}
+    .nav-links{gap:12px}
+    .nav-links a{font-size:11px}
+}
+
+@media print{
+    body{background:white;color:#111}
+    .navbar,.no-print,.footer{display:none!important}
+    .container-main{margin:0;max-width:100%}
+    .panel,.metric,.info-item,.explain-card{
+        background:white!important;
+        color:#111!important;
+        border:1px solid #ddd!important;
+        box-shadow:none!important;
+        break-inside:avoid;
+    }
+    .info-label,.muted,.explain-card p{color:#555!important}
+    .info-value,.metric-value,.panel-heading h5{color:#111!important}
+    .notice{background:#f5f5f5;color:#333}
+}
+</style>
+</head>
+
+<body>
+
+{% set tx = transaction|default({}, true) %}
+{% set risk = tx.get('risk_level','Unknown')|string|upper %}
+{% set status = tx.get('case_status','Pending') %}
+{% set probability = tx.get('fraud_probability',0)|float %}
+{% set risk_score = tx.get('risk_score',0)|float %}
+{% set reasons = reasons|default([],true) %}
+{% set explainability = explainability|default([],true) %}
+{% set transaction_id = tx.get('transaction_id','') %}
+
+<nav class="navbar no-print">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <a href="/dashboard" class="brand">
+            SECUREBANK AI
+        </a>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/history">History</a>
+            <a href="/alerts">Alerts</a>
+            <a href="/analytics">Analytics</a>
+        </div>
+
+    </div>
+</nav>
+
+<div class="container-main">
+
+    <div class="page-heading">
+
+        <div>
+            <div class="muted mb-2">
+                SECURITY CENTER / TRANSACTIONS / INVESTIGATION
+            </div>
+
+            <h1>Fraud Investigation Center</h1>
+
+            <div class="muted">
+                Advanced transaction intelligence and AI-powered risk assessment.
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap no-print">
+
+            <a href="/history" class="btn-back">
+                ← Back to History
+            </a>
+
+            <button class="btn-action btn-copy" onclick="copyTransactionId()">
+                Copy ID
+            </button>
+
+            <button class="btn-action btn-print" onclick="window.print()">
+                Print Report
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- TOP METRICS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-6">
+            <div class="metric">
+
+                <div class="metric-label">FRAUD PROBABILITY</div>
+
+                <div class="metric-value red">
+                    {{ "%.1f"|format(probability) }}%
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar bg-danger"
+                         style="width:{{ [[probability,0]|max,100]|min }}%">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <div class="metric">
+
+                <div class="metric-label">RISK SCORE</div>
+
+                <div class="metric-value yellow">
+                    {{ "%.1f"|format(risk_score) }}
+                </div>
+
+                <div class="muted mt-2">
+                    Model-provided risk score
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <div class="metric">
+
+                <div class="metric-label">AI RISK LEVEL</div>
+
+                <div class="metric-value mt-1">
+
+                    <span class="risk-badge
+                        {% if risk == 'CRITICAL' %}risk-critical
+                        {% elif risk == 'HIGH' %}risk-high
+                        {% elif risk == 'MEDIUM' %}risk-medium
+                        {% elif risk == 'LOW' %}risk-low
+                        {% else %}risk-unknown{% endif %}">
+                        {{ risk }}
+                    </span>
+
+                </div>
+
+                <div class="muted mt-3">
+                    Current classification
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-6">
+            <div class="metric">
+
+                <div class="metric-label">CASE STATUS</div>
+
+                <div class="metric-value blue" style="font-size:19px">
+                    {{ status }}
+                </div>
+
+                <div class="muted mt-3">
+                    <span class="status-indicator"></span>
+                    Investigation tracking
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TRANSACTION IDENTITY -->
+
+    <div class="panel">
+
+        <div class="panel-heading">
+
+            <h5>Transaction Identity</h5>
+
+            <span class="panel-tag">TRANSACTION PROFILE</span>
+
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <div class="info-label">Transaction ID</div>
+                <div class="info-value blue" id="transactionId">
+                    {{ transaction_id or 'N/A' }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Customer ID</div>
+                <div class="info-value">
+                    {{ tx.get('customer_id','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Transaction Amount</div>
+                <div class="info-value green">
+                    ₹{{ "%.2f"|format(tx.get('amount',0)|float) }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Transaction Type</div>
+                <div class="info-value">
+                    {{ tx.get('transaction_type','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Transaction Date</div>
+                <div class="info-value">
+                    {{ tx.get('created_at','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Prediction</div>
+                <div class="info-value">
+                    {{ tx.get('prediction','N/A') }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AI RISK ANALYSIS -->
+
+    <div class="panel">
+
+        <div class="panel-heading">
+
+            <h5>AI Risk Analysis</h5>
+
+            <span class="panel-tag">MODEL INTELLIGENCE</span>
+
+        </div>
+
+        <div class="row g-4 align-items-center">
+
+            <div class="col-md-7">
+
+                <div class="muted">Estimated fraud probability</div>
+
+                <div class="metric-value red mt-2">
+                    {{ "%.1f"|format(probability) }}%
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar
+                        {% if risk in ['HIGH','CRITICAL'] %}bg-danger
+                        {% elif risk == 'MEDIUM' %}bg-warning
+                        {% else %}bg-success{% endif %}"
+                        style="width:{{ [[probability,0]|max,100]|min }}%">
+                    </div>
+                </div>
+
+                <div class="muted mt-3">
+                    Risk score: {{ "%.1f"|format(risk_score) }}
+                </div>
+
+            </div>
+
+            <div class="col-md-5">
+
+                <div class="notice">
+                    <strong>Important:</strong><br>
+                    This probability is an AI model estimate.
+                    It is a risk indicator, not proof that fraud has occurred.
+                    Human review is required before taking action.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BEHAVIOUR DETAILS -->
+
+    <div class="panel">
+
+        <div class="panel-heading">
+
+            <h5>Transaction Behaviour Details</h5>
+
+            <span class="panel-tag">BEHAVIOURAL INTELLIGENCE</span>
+
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <div class="info-label">Location</div>
+                <div class="info-value">
+                    {{ tx.get('location','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Device Type</div>
+                <div class="info-value">
+                    {{ tx.get('device_type','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Transaction Hour</div>
+                <div class="info-value">
+                    {{ tx.get('transaction_hour','N/A') }}
+                    {% if tx.get('transaction_hour') is not none %}:00{% endif %}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Account Balance</div>
+                <div class="info-value">
+                    ₹{{ "%.2f"|format(tx.get('account_balance',0)|float) }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Previous Transaction Amount</div>
+                <div class="info-value">
+                    ₹{{ "%.2f"|format(tx.get('previous_amount',0)|float) }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">Transaction Frequency</div>
+                <div class="info-value">
+                    {{ tx.get('transaction_frequency','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">New Device</div>
+                <div class="info-value">
+                    {{ tx.get('is_new_device','N/A') }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">New Location</div>
+                <div class="info-value">
+                    {{ tx.get('is_new_location','N/A') }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EXPLAINABLE AI -->
+
+    <div class="panel">
+
+        <div class="panel-heading">
+
+            <h5>Explainable AI - Risk Signals</h5>
+
+            <span class="panel-tag">XAI INSIGHTS</span>
+
+        </div>
+
+        <p class="muted mb-4">
+            Understand which configured transaction characteristics
+            triggered the available risk checks.
+        </p>
+
+        {% if explainability %}
+
+            {% for factor in explainability %}
+
+                <div class="explain-card">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <h6>{{ factor.title }}</h6>
+
+                        {% if factor.severity == "High" %}
+
+                            <span class="badge bg-danger">High Signal</span>
+
+                        {% elif factor.severity == "Medium" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Medium Signal
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success">
+                                Low Signal
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <p>{{ factor.description }}</p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="muted">
+                No Explainable AI signals available for this transaction.
+            </div>
+
+        {% endif %}
+
+        <div class="muted mt-3">
+            Note: Rule-based explanations are not actual Random Forest
+            feature-attribution scores.
+        </div>
+
+    </div>
+
+    <!-- RISK REASONS -->
+
+    <div class="panel">
+
+        <div class="panel-heading">
+
+            <h5>Why Was This Transaction Flagged?</h5>
+
+            <span class="panel-tag">RISK EXPLANATION</span>
+
+        </div>
+
+        {% if reasons %}
+
+            {% for reason in reasons %}
+
+                {% if reason|string|trim %}
+
+                    <div class="reason">
+                        <span class="reason-dot">●</span>
+                        {{ reason }}
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="muted">
+                No additional explanation is available for this transaction.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- INVESTIGATION MANAGEMENT -->
+
+    <div class="panel no-print">
+
+        <div class="panel-heading">
+
+            <h5>Investigation Management</h5>
+
+            <span class="panel-tag">CASE CONTROL</span>
+
+        </div>
+
+        <p class="muted">
+            Update the current investigation status for this transaction.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('update_investigation', transaction_id=transaction_id) }}">
+
+            <label class="form-label muted mb-2">
+                Select Investigation Status
+            </label>
+
+            <select name="case_status" class="form-select mb-3" required>
+
+                <option value="Open"
+                    {% if status == 'Open' %}selected{% endif %}>
+                    Open
+                </option>
+
+                <option value="Under Investigation"
+                    {% if status == 'Under Investigation' %}selected{% endif %}>
+                    Under Investigation
+                </option>
+
+                <option value="Resolved"
+                    {% if status == 'Resolved' %}selected{% endif %}>
+                    Resolved
+                </option>
+
+                <option value="Escalated"
+                    {% if status == 'Escalated' %}selected{% endif %}>
+                    Escalated
+                </option>
+
+            </select>
+
+            <button type="submit" class="btn-main">
+                Update Investigation Status
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- DISCLAIMER -->
+
+    <div class="notice">
+
+        <strong>Security & AI Disclaimer</strong><br>
+
+        SecureBank AI provides machine-learning-based risk estimates
+        and investigation support. Predictions do not independently
+        establish fraudulent activity. Human verification is required
+        before any consequential decision.
+
+    </div>
+
+    <div class="footer">
+        SecureBank AI · Intelligent Transaction Risk Monitoring Platform
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function copyTransactionId(){
+
+    const element = document.getElementById("transactionId");
+    const value = element.innerText.trim();
+
+    if(!value || value === "N/A"){
+        alert("Transaction ID is not available.");
+        return;
+    }
+
+    if(navigator.clipboard && window.isSecureContext){
+
+        navigator.clipboard.writeText(value)
+            .then(function(){
+                alert("Transaction ID copied successfully!");
+            })
+            .catch(function(){
+                alert("Unable to copy Transaction ID.");
+            });
+
+    }else{
+
+        const textarea = document.createElement("textarea");
+
+        textarea.value = value;
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try{
+            document.execCommand("copy");
+            alert("Transaction ID copied successfully!");
+        }catch(error){
+            alert("Unable to copy Transaction ID.");
+        }
+
+        document.body.removeChild(textarea);
+    }
+}
+</script>
+
+</body>
+</html>

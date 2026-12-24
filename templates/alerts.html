@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraud Alerts | SecureBank AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#080d18;
+--panel:#111c2c;
+--line:#24344b;
+--text:#edf3ff;
+--muted:#91a3bc;
+--cyan:#48d7e8;
+--red:#ff647c;
+--amber:#ffbd59;
+--green:#35d39a;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:radial-gradient(circle at 85% 0,#192d4b 0,transparent 34%),var(--bg);
+color:var(--text);
+font-family:'DM Sans',sans-serif;
+}
+
+.wrap{
+max-width:1450px;
+margin:auto;
+padding:30px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+margin-bottom:25px;
+}
+
+.eyebrow{
+color:var(--cyan);
+font-size:10px;
+letter-spacing:2px;
+font-weight:700;
+}
+
+.top h1{
+font:800 27px Manrope;
+margin:7px 0;
+}
+
+.sub{
+color:var(--muted);
+font-size:12px;
+}
+
+.actions{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+}
+
+.btn{
+border:1px solid #314966;
+background:#15243a;
+color:#eaf4ff;
+padding:10px 14px;
+border-radius:9px;
+text-decoration:none;
+font-size:12px;
+font-weight:600;
+cursor:pointer;
+}
+
+.btn.primary{
+background:linear-gradient(120deg,#35cfe0,#6487ff);
+border:0;
+color:#071321;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px;
+margin-bottom:17px;
+}
+
+.card,.panel{
+background:linear-gradient(145deg,#142137,#101927);
+border:1px solid var(--line);
+border-radius:14px;
+}
+
+.card{padding:17px}
+
+.card small{
+color:var(--muted);
+font-size:11px;
+}
+
+.card strong{
+display:block;
+font:800 25px Manrope;
+margin-top:8px;
+}
+
+.red{color:var(--red)}
+.amber{color:var(--amber)}
+.cyan{color:var(--cyan)}
+
+.panel{padding:18px}
+
+.panel-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+margin-bottom:16px;
+}
+
+.panel h2{
+font:700 14px Manrope;
+margin:0;
+}
+
+.count{
+font-size:10px;
+color:var(--muted);
+}
+
+.tools{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-bottom:14px;
+}
+
+.tools input,.tools select{
+background:#0b1422;
+border:1px solid #2b3d55;
+color:var(--text);
+padding:10px 12px;
+border-radius:8px;
+font:12px 'DM Sans';
+outline:none;
+}
+
+.tools input{
+min-width:240px;
+flex:1;
+}
+
+.tablebox{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+white-space:nowrap;
+}
+
+th{
+text-align:left;
+color:#7f92ad;
+font-size:9px;
+letter-spacing:1px;
+padding:12px 9px;
+border-bottom:1px solid var(--line);
+}
+
+td{
+padding:14px 9px;
+border-bottom:1px solid #1d2a3c;
+font-size:11px;
+color:#cbd7e8;
+}
+
+tr:last-child td{border:0}
+
+.txn{
+color:var(--cyan);
+font-weight:700;
+text-decoration:none;
+}
+
+.badge{
+display:inline-block;
+padding:5px 8px;
+border-radius:20px;
+font-size:9px;
+font-weight:700;
+}
+
+.critical,.high{
+background:#452431;
+color:#ff91a1;
+}
+
+.medium{
+background:#40351f;
+color:#ffd17b;
+}
+
+.low{
+background:#183b34;
+color:#7ce0b8;
+}
+
+.status{
+background:#203149;
+color:#c6d8f2;
+}
+
+.empty{
+text-align:center;
+padding:35px;
+color:var(--muted);
+}
+
+.note{
+color:#7f91aa;
+font-size:10px;
+line-height:1.6;
+margin-top:14px;
+}
+
+.flash{
+padding:11px 14px;
+background:#17362f;
+border:1px solid #28604f;
+color:#8ce5c4;
+border-radius:9px;
+margin-bottom:14px;
+font-size:12px;
+}
+
+@media(max-width:700px){
+.wrap{padding:18px}
+.top{
+align-items:flex-start;
+flex-direction:column;
+}
+.cards{grid-template-columns:1fr}
+.top h1{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header class="top">
+
+<div>
+<div class="eyebrow">RISK OPERATIONS / CASE QUEUE</div>
+<h1>Fraud Alert Center</h1>
+<div class="sub">
+Review high-risk and critical-risk transactions requiring attention.
+</div>
+</div>
+
+<div class="actions">
+<a class="btn" href="/dashboard">← Dashboard</a>
+<a class="btn" href="/history">Transaction History</a>
+<a class="btn primary" href="/">＋ New Prediction</a>
+</div>
+
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+{% set ns = namespace(critical=0, high=0, open=0, escalated=0) %}
+
+{% for a in alerts %}
+
+{% if (a.get('risk_level','')|upper) == 'CRITICAL' %}
+{% set ns.critical = ns.critical + 1 %}
+{% elif (a.get('risk_level','')|upper) == 'HIGH' %}
+{% set ns.high = ns.high + 1 %}
+{% endif %}
+
+{% if a.get('case_status','') == 'Open' or a.get('case_status','') == 'Under Investigation' %}
+{% set ns.open = ns.open + 1 %}
+{% endif %}
+
+{% if a.get('case_status','') == 'Escalated' %}
+{% set ns.escalated = ns.escalated + 1 %}
+{% endif %}
+
+{% endfor %}
+
+<section class="cards">
+
+<article class="card">
+<small>Total Flagged Alerts</small>
+<strong class="red">{{ alerts|length }}</strong>
+</article>
+
+<article class="card">
+<small>Critical Risk Cases</small>
+<strong class="amber">{{ ns.critical }}</strong>
+</article>
+
+<article class="card">
+<small>Open / Escalated Cases</small>
+<strong class="cyan">{{ ns.open + ns.escalated }}</strong>
+</article>
+
+</section>
+
+<section class="panel">
+
+<div class="panel-head">
+<h2>Flagged Transactions</h2>
+<span class="count">{{ alerts|length }} Records</span>
+</div>
+
+<div class="tools">
+
+<input
+id="search"
+type="search"
+placeholder="Search transaction, customer, location..."
+>
+
+<select id="risk">
+<option value="">All Risk Levels</option>
+<option value="CRITICAL">CRITICAL</option>
+<option value="HIGH">HIGH</option>
+</select>
+
+<select id="case">
+<option value="">All Case Statuses</option>
+<option value="Open">Open</option>
+<option value="Under Investigation">Under Investigation</option>
+<option value="Escalated">Escalated</option>
+<option value="Resolved">Resolved</option>
+</select>
+
+</div>
+
+<div class="tablebox">
+
+<table id="alertsTable">
+
+<thead>
+<tr>
+<th>TRANSACTION</th>
+<th>CUSTOMER</th>
+<th>AMOUNT</th>
+<th>RISK</th>
+<th>PROBABILITY</th>
+<th>CASE STATUS</th>
+<th>LOCATION</th>
+<th>CREATED</th>
+<th>ACTION</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for t in alerts %}
+
+<tr
+data-risk="{{ t.get('risk_level','')|upper }}"
+data-case="{{ t.get('case_status','') }}"
+data-search="{{ (t.get('transaction_id','') ~ ' ' ~ t.get('customer_id','') ~ ' ' ~ t.get('location',''))|lower }}"
+>
+
+<td>
+<a class="txn" href="/transaction/{{ t.get('transaction_id','') }}">
+{{ t.get('transaction_id','—') }}
+</a>
+</td>
+
+<td>{{ t.get('customer_id','—') }}</td>
+
+<td>
+₹{{ "{:,.2f}".format(t.get('amount',0)|float) }}
+</td>
+
+<td>
+<span class="badge {{ t.get('risk_level','')|lower }}">
+{{ t.get('risk_level','—') }}
+</span>
+</td>
+
+<td>{{ t.get('fraud_probability',0) }}%</td>
+
+<td>
+<span class="badge status">
+{{ t.get('case_status','Open') }}
+</span>
+</td>
+
+<td>{{ t.get('location','—') }}</td>
+
+<td>{{ t.get('created_at','—') }}</td>
+
+<td>
+<a class="txn" href="/transaction/{{ t.get('transaction_id','') }}">
+Investigate →
+</a>
+</td>
+
+</tr>
+
+{% else %}
+
+<tr>
+<td colspan="9" class="empty">
+No high-risk fraud alerts found.
+New flagged predictions will appear here.
+</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+<div class="note">
+Important: These are machine-learning risk flags based on the application's dataset. They are not confirmed fraud findings. Review transaction details and record an investigation outcome before taking action.
+</div>
+
+</section>
+
+</div>
+
+<script>
+
+const search = document.getElementById('search');
+const risk = document.getElementById('risk');
+const cas = document.getElementById('case');
+
+function filterRows(){
+
+const q = search.value.trim().toLowerCase();
+
+document.querySelectorAll(
+'#alertsTable tbody tr[data-risk]'
+).forEach(row=>{
+
+const okText = row.dataset.search.includes(q);
+
+const okRisk =
+!risk.value || row.dataset.risk === risk.value;
+
+const okCase =
+!cas.value || row.dataset.case === cas.value;
+
+row.style.display =
+okText && okRisk && okCase ? '' : 'none';
+
+});
+
+}
+
+[search,risk,cas].forEach(el=>{
+el.addEventListener('input',filterRows);
+});
+
+</script>
+
+</body>
+</html>

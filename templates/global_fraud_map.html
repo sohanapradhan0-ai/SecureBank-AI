@@ -1,0 +1,1158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geo-Location Risk Intelligence | SecureBank AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:'DM Sans',sans-serif;
+            background:#f3f6fb;
+            color:#17243b;
+        }
+
+        .sidebar {
+            width:245px;
+            height:100vh;
+            position:fixed;
+            left:0;
+            top:0;
+            background:#101c32;
+            color:white;
+            padding:25px 16px;
+            overflow-y:auto;
+            z-index:1000;
+        }
+
+        .brand {
+            font-family:'Manrope',sans-serif;
+            font-size:21px;
+            font-weight:800;
+            padding:5px 12px 30px;
+        }
+
+        .brand span { color:#43d9ae; }
+
+        .nav-title {
+            color:#71819c;
+            font-size:10px;
+            font-weight:800;
+            letter-spacing:1.5px;
+            padding:15px 12px 10px;
+        }
+
+        .nav-link {
+            display:block;
+            color:#aab8cd;
+            text-decoration:none;
+            padding:12px;
+            border-radius:9px;
+            margin:5px 0;
+            font-size:13px;
+            transition:.2s;
+        }
+
+        .nav-link:hover,.nav-link.active {
+            background:#203553;
+            color:white;
+        }
+
+        .nav-link.active { border-left:3px solid #43d9ae; }
+
+        .main {
+            margin-left:245px;
+            padding:30px;
+        }
+
+        .topbar {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:15px;
+            margin-bottom:25px;
+        }
+
+        .topbar h1 {
+            font-family:'Manrope',sans-serif;
+            font-size:25px;
+            font-weight:800;
+        }
+
+        .topbar p {
+            color:#8390a5;
+            font-size:13px;
+            margin-top:5px;
+        }
+
+        .live-status {
+            display:flex;
+            align-items:center;
+            gap:8px;
+            background:#e1f8ef;
+            color:#13865f;
+            padding:10px 14px;
+            border-radius:20px;
+            font-size:11px;
+            font-weight:800;
+            white-space:nowrap;
+        }
+
+        .live-dot {
+            width:8px;
+            height:8px;
+            border-radius:50%;
+            background:#13a878;
+            box-shadow:0 0 0 4px rgba(19,168,120,.12);
+        }
+
+        .stats {
+            display:grid;
+            grid-template-columns:repeat(5,minmax(0,1fr));
+            gap:14px;
+            margin-bottom:20px;
+        }
+
+        .stat-card {
+            background:white;
+            padding:19px;
+            border-radius:14px;
+            border:1px solid #e8edf4;
+            box-shadow:0 4px 15px rgba(20,40,70,.035);
+        }
+
+        .stat-card p {
+            color:#8491a5;
+            font-size:10px;
+            font-weight:800;
+            text-transform:uppercase;
+            letter-spacing:.5px;
+        }
+
+        .stat-card h2 {
+            font-family:'Manrope',sans-serif;
+            font-size:25px;
+            margin-top:10px;
+            font-weight:800;
+        }
+
+        .stat-card small {
+            display:block;
+            color:#9aa5b5;
+            font-size:10px;
+            margin-top:5px;
+        }
+
+        .red { color:#e34e5e; }
+        .green { color:#159b70; }
+        .orange { color:#e69532; }
+        .blue { color:#367bd8; }
+        .purple { color:#8062d6; }
+
+        .content-grid {
+            display:grid;
+            grid-template-columns:minmax(0,1fr) 300px;
+            gap:18px;
+            margin-bottom:20px;
+        }
+
+        .panel {
+            background:white;
+            border:1px solid #e8edf4;
+            border-radius:16px;
+            padding:20px;
+            box-shadow:0 4px 15px rgba(20,40,70,.035);
+            min-width:0;
+        }
+
+        .panel-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            margin-bottom:16px;
+        }
+
+        .panel-heading h2 {
+            font-family:'Manrope',sans-serif;
+            font-size:16px;
+            font-weight:800;
+        }
+
+        .panel-heading p {
+            color:#8a97aa;
+            font-size:11px;
+            margin-top:4px;
+        }
+
+        #fraudMap {
+            height:490px;
+            width:100%;
+            border-radius:12px;
+            z-index:1;
+            background:#eaf0f7;
+        }
+
+        .map-legend {
+            display:flex;
+            flex-wrap:wrap;
+            gap:15px;
+            margin-top:14px;
+            font-size:11px;
+            color:#66748b;
+        }
+
+        .legend-item {
+            display:flex;
+            align-items:center;
+            gap:7px;
+        }
+
+        .legend-dot {
+            width:10px;
+            height:10px;
+            border-radius:50%;
+        }
+
+        .critical-dot { background:#d62839; }
+        .high-dot { background:#ed8735; }
+        .medium-dot { background:#e6b93d; }
+        .low-dot { background:#16a477; }
+
+        .risk-ranking {
+            display:flex;
+            flex-direction:column;
+            gap:13px;
+        }
+
+        .ranking-item {
+            padding:12px;
+            background:#f8fafd;
+            border:1px solid #edf1f6;
+            border-radius:11px;
+        }
+
+        .ranking-top {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:8px;
+            margin-bottom:9px;
+        }
+
+        .ranking-name {
+            font-size:12px;
+            font-weight:800;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+        }
+
+        .ranking-score {
+            font-family:'Manrope',sans-serif;
+            font-weight:800;
+            font-size:13px;
+        }
+
+        .progress-track {
+            height:7px;
+            background:#e8edf4;
+            border-radius:10px;
+            overflow:hidden;
+        }
+
+        .progress-fill {
+            height:100%;
+            border-radius:10px;
+        }
+
+        .ranking-meta {
+            display:flex;
+            justify-content:space-between;
+            color:#8793a5;
+            font-size:10px;
+            margin-top:7px;
+        }
+
+        .risk-tag {
+            display:inline-block;
+            padding:5px 9px;
+            border-radius:20px;
+            font-size:9px;
+            font-weight:800;
+            white-space:nowrap;
+        }
+
+        .tag-critical { background:#ffe5e8; color:#c62839; }
+        .tag-high { background:#fff0e2; color:#c56a19; }
+        .tag-medium { background:#fff7dc; color:#9c7714; }
+        .tag-low { background:#e3f8ef; color:#13865f; }
+
+        .table-panel { margin-top:20px; }
+
+        .table-toolbar {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            flex-wrap:wrap;
+            margin-bottom:16px;
+        }
+
+        .filters {
+            display:flex;
+            gap:9px;
+            flex-wrap:wrap;
+        }
+
+        .filters input,.filters select {
+            border:1px solid #e1e7ef;
+            background:#fff;
+            border-radius:8px;
+            padding:10px 12px;
+            font-family:inherit;
+            font-size:11px;
+            color:#34435a;
+            outline:none;
+        }
+
+        .filters input:focus,.filters select:focus {
+            border-color:#4b8de0;
+        }
+
+        .table-wrap { overflow-x:auto; }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            min-width:850px;
+        }
+
+        th {
+            text-align:left;
+            padding:13px;
+            color:#8a97aa;
+            background:#f7f9fc;
+            font-size:10px;
+            text-transform:uppercase;
+            letter-spacing:.4px;
+        }
+
+        td {
+            padding:14px 13px;
+            border-bottom:1px solid #edf0f5;
+            font-size:11px;
+        }
+
+        tbody tr:hover { background:#fafcff; }
+
+        .location-name {
+            font-weight:800;
+            color:#243650;
+        }
+
+        .score-cell {
+            font-weight:800;
+            font-family:'Manrope',sans-serif;
+        }
+
+        .empty-state {
+            text-align:center;
+            padding:30px !important;
+            color:#8b98aa;
+        }
+
+        .unmapped {
+            margin-top:20px;
+            padding:17px;
+            border-radius:12px;
+            background:#fff8e9;
+            border:1px solid #f4e3bd;
+            color:#805d1c;
+            font-size:12px;
+        }
+
+        .unmapped h3 {
+            margin-bottom:8px;
+            font-size:13px;
+        }
+
+        .unmapped ul { padding-left:20px; }
+
+        .footer-note {
+            margin-top:18px;
+            color:#8793a5;
+            font-size:10px;
+            line-height:1.7;
+        }
+
+        .refresh-text {
+            font-size:10px;
+            color:#8996a9;
+            margin-top:8px;
+        }
+
+        .error-message {
+            padding:12px;
+            border-radius:9px;
+            background:#fff0f0;
+            color:#c43d4d;
+            font-size:12px;
+            margin-bottom:12px;
+            display:none;
+        }
+
+        @media(max-width:1250px) {
+            .stats { grid-template-columns:repeat(3,1fr); }
+            .content-grid { grid-template-columns:1fr; }
+        }
+
+        @media(max-width:750px) {
+            .sidebar {
+                width:65px;
+                padding:15px 7px;
+            }
+
+            .brand {
+                font-size:12px;
+                padding:8px 3px 20px;
+            }
+
+            .brand span,.nav-link span,.nav-title { display:none; }
+
+            .nav-link {
+                text-align:center;
+                font-size:18px;
+                padding:12px 5px;
+            }
+
+            .main {
+                margin-left:65px;
+                padding:17px;
+            }
+
+            .stats { grid-template-columns:repeat(2,1fr); }
+            .topbar h1 { font-size:19px; }
+            #fraudMap { height:380px; }
+        }
+
+        @media(max-width:420px) {
+            .stats { grid-template-columns:1fr 1fr; gap:8px; }
+            .stat-card { padding:13px; }
+            .stat-card h2 { font-size:20px; }
+            .live-status { font-size:9px; padding:8px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">SECUREBANK <span>AI</span></div>
+
+    <div class="nav-title">MAIN MENU</div>
+    <a class="nav-link" href="/">▦ <span>Overview</span></a>
+    <a class="nav-link" href="/history">▤ <span>Transactions</span></a>
+    <a class="nav-link" href="/alerts">⚠ <span>Fraud Alerts</span></a>
+    <a class="nav-link" href="/analytics">▥ <span>Analytics</span></a>
+
+    <div class="nav-title">MONITORING</div>
+    <a class="nav-link" href="/live-monitoring">◉ <span>Live Monitoring</span></a>
+    <a class="nav-link active" href="/global-fraud-map">🌍 <span>Geo Risk Intelligence</span></a>
+    <a class="nav-link" href="/fraud-network">🕸 <span>Fraud Network</span></a>
+    <a class="nav-link" href="/investigation-center">🔎 <span>Investigation Center</span></a>
+
+    <div class="nav-title">AI SYSTEM</div>
+    <a class="nav-link" href="/model-performance">◈ <span>AI Model</span></a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Geo-Location Risk Intelligence</h1>
+            <p>Location-level fraud patterns, transaction exposure and geographical risk analysis.</p>
+        </div>
+
+        <div class="live-status">
+            <span class="live-dot"></span>
+            LIVE MONITORING
+        </div>
+    </header>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Transactions</p>
+            <h2 id="totalTransactions">0</h2>
+            <small>All recorded transactions</small>
+        </div>
+
+        <div class="stat-card">
+            <p>Fraud Predictions</p>
+            <h2 class="red" id="fraudCount">0</h2>
+            <small>Transactions flagged by model</small>
+        </div>
+
+        <div class="stat-card">
+            <p>Legitimate</p>
+            <h2 class="green" id="legitimateCount">0</h2>
+            <small>Not flagged as fraud</small>
+        </div>
+
+        <div class="stat-card">
+            <p>High / Critical Risk</p>
+            <h2 class="orange" id="highRiskCount">0</h2>
+            <small>Recorded risk classifications</small>
+        </div>
+
+        <div class="stat-card">
+            <p>Mapped Locations</p>
+            <h2 class="blue" id="mappedLocations">0</h2>
+            <small>Locations with coordinates</small>
+        </div>
+
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Global Transaction Risk Map</h2>
+                    <p>Marker size represents transaction volume. Color represents calculated location risk.</p>
+                </div>
+            </div>
+
+            <div id="fraudMap"></div>
+
+            <div class="map-legend">
+                <span class="legend-item"><i class="legend-dot critical-dot"></i> Critical</span>
+                <span class="legend-item"><i class="legend-dot high-dot"></i> High</span>
+                <span class="legend-item"><i class="legend-dot medium-dot"></i> Medium</span>
+                <span class="legend-item"><i class="legend-dot low-dot"></i> Low</span>
+            </div>
+
+            <div class="refresh-text" id="lastUpdated">Waiting for data...</div>
+
+        </div>
+
+        <aside class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Highest Risk Locations</h2>
+                    <p>Ranked by location risk index.</p>
+                </div>
+            </div>
+
+            <div class="risk-ranking" id="riskRanking">
+                <div class="empty-state">Loading location intelligence...</div>
+            </div>
+
+        </aside>
+
+    </section>
+
+    <section class="panel table-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Location Risk Intelligence</h2>
+                <p>Compare fraud activity, transaction exposure and calculated risk scores.</p>
+            </div>
+        </div>
+
+        <div class="table-toolbar">
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="locationSearch"
+                    placeholder="Search location..."
+                >
+
+                <select id="riskFilter">
+                    <option value="ALL">All Risk Levels</option>
+                    <option value="CRITICAL">Critical Risk</option>
+                    <option value="HIGH">High Risk</option>
+                    <option value="MEDIUM">Medium Risk</option>
+                    <option value="LOW">Low Risk</option>
+                </select>
+            </div>
+
+            <div class="refresh-text">
+                Automatic refresh every 10 seconds
+            </div>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Transactions</th>
+                        <th>Fraud</th>
+                        <th>High Risk</th>
+                        <th>Critical</th>
+                        <th>Fraud Rate</th>
+                        <th>Avg Risk</th>
+                        <th>Risk Index</th>
+                        <th>Risk Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="locationTable">
+                    <tr>
+                        <td colspan="9" class="empty-state">Loading location data...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="unmapped" id="unmappedBox" style="display:none;">
+        <h3>Locations waiting for coordinates</h3>
+        <ul id="unmappedList"></ul>
+        <p style="margin-top:10px;">
+            Add supported city coordinates to GLOBAL_LOCATION_COORDS in app.py
+            to display these locations on the map.
+        </p>
+    </div>
+
+    <p class="footer-note">
+        Important: Map coordinates are approximate city reference points, not exact transaction GPS locations.
+        Location Risk Index is an analytical score calculated from recorded fraud rate, high-risk share and
+        critical-risk share. It is not a certified banking risk score. Model predictions require human review
+        before any transaction is treated as confirmed fraud.
+    </p>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+    // =====================================================
+    // MAP INITIALIZATION
+    // =====================================================
+
+    const map = L.map("fraudMap").setView([22.5, 82.5], 4);
+
+    L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution: "Tiles © Esri",
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
+
+    let latestLocations = [];
+
+    // =====================================================
+    // SAFE FORMATTING
+    // =====================================================
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    function numberValue(value) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatNumber(value) {
+        return numberValue(value).toLocaleString("en-IN");
+    }
+
+    function formatCurrency(value) {
+        return "₹" + numberValue(value).toLocaleString("en-IN", {
+            maximumFractionDigits: 2
+        });
+    }
+
+    function formatPercent(value) {
+        return numberValue(value).toFixed(2) + "%";
+    }
+
+    // =====================================================
+    // LOCATION RISK INTELLIGENCE
+    // =====================================================
+
+    function calculateLocationRisk(item) {
+
+        const total = numberValue(item.total_transactions);
+
+        if (total <= 0) {
+            return 0;
+        }
+
+        const fraudRate = Math.min(
+            100,
+            Math.max(0, numberValue(item.fraud_rate))
+        );
+
+        const highRiskShare = Math.min(
+            100,
+            Math.max(0, numberValue(item.high_risk_count) / total * 100)
+        );
+
+        const criticalShare = Math.min(
+            100,
+            Math.max(0, numberValue(item.critical_count) / total * 100)
+        );
+
+        const score =
+            (fraudRate * 0.50) +
+            (highRiskShare * 0.30) +
+            (criticalShare * 0.20);
+
+        return Math.round(Math.min(100, Math.max(0, score)) * 100) / 100;
+    }
+
+    function getRiskLevel(score) {
+
+        if (score >= 70) return "CRITICAL";
+        if (score >= 45) return "HIGH";
+        if (score >= 20) return "MEDIUM";
+
+        return "LOW";
+    }
+
+    function getRiskColor(level) {
+
+        const colors = {
+            CRITICAL: "#d62839",
+            HIGH: "#ed8735",
+            MEDIUM: "#e6b93d",
+            LOW: "#16a477"
+        };
+
+        return colors[level] || "#367bd8";
+    }
+
+    function getRiskClass(level) {
+        return "tag-" + String(level).toLowerCase();
+    }
+
+    function enrichLocations(markers) {
+
+        return markers.map(function(item) {
+
+            const score = calculateLocationRisk(item);
+            const level = getRiskLevel(score);
+
+            return {
+                ...item,
+                location_risk_index: score,
+                location_risk_level: level
+            };
+
+        }).sort(function(a, b) {
+            return b.location_risk_index - a.location_risk_index;
+        });
+    }
+
+    // =====================================================
+    // UPDATE SUMMARY CARDS
+    // =====================================================
+
+    function updateStatistics(stats) {
+
+        document.getElementById("totalTransactions").textContent =
+            formatNumber(stats.total_transactions);
+
+        document.getElementById("fraudCount").textContent =
+            formatNumber(stats.fraud_count);
+
+        document.getElementById("legitimateCount").textContent =
+            formatNumber(stats.legitimate_count);
+
+        document.getElementById("highRiskCount").textContent =
+            formatNumber(stats.high_risk_count);
+
+        document.getElementById("mappedLocations").textContent =
+            formatNumber(stats.mapped_locations);
+    }
+
+    // =====================================================
+    // MAP MARKERS
+    // =====================================================
+
+    function updateMap(markers) {
+
+        markerLayer.clearLayers();
+
+        markers.forEach(function(item) {
+
+            const latitude = Number(item.latitude);
+            const longitude = Number(item.longitude);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 || latitude > 90 ||
+                longitude < -180 || longitude > 180
+            ) {
+                return;
+            }
+
+            const total = numberValue(item.total_transactions);
+            const fraud = numberValue(item.fraud_count);
+            const score = numberValue(item.location_risk_index);
+            const level = item.location_risk_level;
+            const color = getRiskColor(level);
+
+            const radius = Math.min(
+                29,
+                Math.max(9, 8 + Math.sqrt(total) * 2)
+            );
+
+            const marker = L.circleMarker(
+                [latitude, longitude],
+                {
+                    radius: radius,
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.78,
+                    weight: 2
+                }
+            );
+
+            marker.bindPopup(`
+                <div style="font-family:Arial;min-width:205px;line-height:1.7;">
+                    <h3 style="margin-bottom:8px;color:#17243b;">
+                        ${escapeHTML(item.location)}
+                    </h3>
+
+                    <p>Total Transactions:
+                        <b>${formatNumber(total)}</b>
+                    </p>
+
+                    <p style="color:#d62839;">
+                        Fraud Predictions:
+                        <b>${formatNumber(fraud)}</b>
+                    </p>
+
+                    <p>High Risk:
+                        <b>${formatNumber(item.high_risk_count)}</b>
+                    </p>
+
+                    <p>Critical Risk:
+                        <b>${formatNumber(item.critical_count)}</b>
+                    </p>
+
+                    <p>Fraud Rate:
+                        <b>${formatPercent(item.fraud_rate)}</b>
+                    </p>
+
+                    <p>Average Risk:
+                        <b>${numberValue(item.average_risk).toFixed(2)}</b>
+                    </p>
+
+                    <p>Location Risk Index:
+                        <b>${score.toFixed(2)} / 100</b>
+                    </p>
+
+                    <p>Total Amount:
+                        <b>${formatCurrency(item.total_amount)}</b>
+                    </p>
+
+                    <div style="
+                        margin-top:8px;
+                        padding:7px;
+                        border-radius:6px;
+                        background:${color}18;
+                        color:${color};
+                        font-weight:bold;
+                        text-align:center;
+                    ">
+                        ${level} LOCATION RISK
+                    </div>
+                </div>
+            `);
+
+            marker.addTo(markerLayer);
+
+        });
+
+    }
+
+    // =====================================================
+    // TOP RISK LOCATIONS
+    // =====================================================
+
+    function updateRiskRanking(locations) {
+
+        const container = document.getElementById("riskRanking");
+
+        const topLocations = locations.slice(0, 7);
+
+        if (topLocations.length === 0) {
+            container.innerHTML =
+                '<div class="empty-state">No location data available.</div>';
+            return;
+        }
+
+        container.innerHTML = topLocations.map(function(item, index) {
+
+            const score = numberValue(item.location_risk_index);
+            const level = item.location_risk_level;
+            const color = getRiskColor(level);
+
+            return `
+                <div class="ranking-item">
+
+                    <div class="ranking-top">
+                        <span class="ranking-name">
+                            ${index + 1}. ${escapeHTML(item.location)}
+                        </span>
+
+                        <span class="ranking-score" style="color:${color};">
+                            ${score.toFixed(1)}
+                        </span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             style="width:${score}%;background:${color};">
+                        </div>
+                    </div>
+
+                    <div class="ranking-meta">
+                        <span>${formatNumber(item.fraud_count)} fraud predictions</span>
+                        <span class="risk-tag ${getRiskClass(level)}">${level}</span>
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+    }
+
+    // =====================================================
+    // LOCATION TABLE
+    // =====================================================
+
+    function renderLocationTable() {
+
+        const search = document.getElementById("locationSearch")
+            .value.trim().toLowerCase();
+
+        const riskFilter = document.getElementById("riskFilter").value;
+
+        const filtered = latestLocations.filter(function(item) {
+
+            const matchesSearch = String(item.location)
+                .toLowerCase()
+                .includes(search);
+
+            const matchesRisk =
+                riskFilter === "ALL" ||
+                item.location_risk_level === riskFilter;
+
+            return matchesSearch && matchesRisk;
+
+        });
+
+        const table = document.getElementById("locationTable");
+
+        if (filtered.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        No matching location records found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        table.innerHTML = filtered.map(function(item) {
+
+            const level = item.location_risk_level;
+            const score = numberValue(item.location_risk_index);
+
+            return `
+                <tr>
+                    <td class="location-name">
+                        ${escapeHTML(item.location)}
+                    </td>
+
+                    <td>${formatNumber(item.total_transactions)}</td>
+
+                    <td class="red">
+                        ${formatNumber(item.fraud_count)}
+                    </td>
+
+                    <td>${formatNumber(item.high_risk_count)}</td>
+
+                    <td>${formatNumber(item.critical_count)}</td>
+
+                    <td>${formatPercent(item.fraud_rate)}</td>
+
+                    <td>${numberValue(item.average_risk).toFixed(2)}</td>
+
+                    <td class="score-cell" style="color:${getRiskColor(level)};">
+                        ${score.toFixed(2)}
+                    </td>
+
+                    <td>
+                        <span class="risk-tag ${getRiskClass(level)}">
+                            ${level}
+                        </span>
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
+
+    }
+
+    // =====================================================
+    // UNMAPPED LOCATIONS
+    // =====================================================
+
+    function updateUnmappedLocations(unmapped) {
+
+        const box = document.getElementById("unmappedBox");
+        const list = document.getElementById("unmappedList");
+
+        if (unmapped && unmapped.length > 0) {
+
+            box.style.display = "block";
+
+            list.innerHTML = unmapped.map(function(location) {
+                return `<li>${escapeHTML(location)}</li>`;
+            }).join("");
+
+        } else {
+
+            box.style.display = "none";
+            list.innerHTML = "";
+
+        }
+
+    }
+
+    // =====================================================
+    // MAIN API LOADER
+    // =====================================================
+
+    let isLoading = false;
+
+    async function loadGlobalFraudMap() {
+
+        if (isLoading) return;
+
+        isLoading = true;
+
+        try {
+
+            const response = await fetch("/api/global-fraud-map", {
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Unable to load map data");
+            }
+
+            const stats = data.stats || {};
+            const markers = Array.isArray(data.markers)
+                ? data.markers
+                : [];
+
+            updateStatistics(stats);
+
+            latestLocations = enrichLocations(markers);
+
+            updateMap(latestLocations);
+            updateRiskRanking(latestLocations);
+            renderLocationTable();
+            updateUnmappedLocations(data.unmapped_locations || []);
+
+            document.getElementById("lastUpdated").textContent =
+                "Last updated: " + new Date().toLocaleTimeString("en-IN");
+
+            document.getElementById("errorMessage").style.display = "none";
+
+        } catch (error) {
+
+            console.error("Geo-location intelligence error:", error);
+
+            const errorBox = document.getElementById("errorMessage");
+
+            errorBox.textContent =
+                "Could not load location data: " + error.message;
+
+            errorBox.style.display = "block";
+
+            document.getElementById("lastUpdated").textContent =
+                "Data refresh failed. Retrying automatically...";
+
+        } finally {
+
+            isLoading = false;
+
+        }
+
+    }
+
+    // =====================================================
+    // FILTER EVENTS
+    // =====================================================
+
+    document.getElementById("locationSearch")
+        .addEventListener("input", renderLocationTable);
+
+    document.getElementById("riskFilter")
+        .addEventListener("change", renderLocationTable);
+
+    // =====================================================
+    // START MONITORING
+    // =====================================================
+
+    loadGlobalFraudMap();
+
+    setInterval(loadGlobalFraudMap, 10000);
+
+    // Fix map rendering after page layout
+    setTimeout(function() {
+        map.invalidateSize();
+    }, 500);
+
+</script>
+
+</body>
+</html>

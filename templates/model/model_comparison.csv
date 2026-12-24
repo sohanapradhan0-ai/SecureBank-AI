@@ -1,0 +1,4 @@
+Model,Accuracy,Precision,Recall,F1 Score,ROC AUC,True Negative,False Positive,False Negative,True Positive
+Random Forest,0.737,0.2909,0.4887,0.3647,0.7196,1323,368,158,151
+Logistic Regression,0.6505,0.2519,0.6408,0.3616,0.7155,1103,588,111,198
+Gradient Boosting,0.845,0.4286,0.0097,0.019,0.7134,1687,4,306,3

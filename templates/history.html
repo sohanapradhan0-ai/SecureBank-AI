@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Intelligence | SecureBank AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+        }
+
+        header {
+            background: linear-gradient(120deg, #0b1425, #19365c);
+            color: white;
+            padding: 23px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .brand h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .brand p {
+            color: #aebed4;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.12);
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #2563eb;
+        }
+
+        .container {
+            max-width: 1550px;
+            margin: 30px auto;
+            padding: 0 22px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-heading p {
+            color: #718096;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .system-status {
+            background: #e8f1ff;
+            color: #1d4ed8;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        /* Summary Cards */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e7edf5;
+            border-left: 4px solid #2563eb;
+            border-radius: 13px;
+            padding: 21px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        }
+
+        .stat-card.red {
+            border-left-color: #dc2626;
+        }
+
+        .stat-card.green {
+            border-left-color: #16a34a;
+        }
+
+        .stat-card.orange {
+            border-left-color: #ea580c;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-footer {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        /* Panels */
+
+        .panel {
+            background: white;
+            border: 1px solid #e7edf5;
+            border-radius: 14px;
+            padding: 23px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.04);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .panel-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .panel-description {
+            color: #8995a8;
+            font-size: 12px;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        /* Filters */
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dbe3ee;
+            border-radius: 8px;
+            background: white;
+            color: #172033;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #2563eb;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 17px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-light {
+            background: #e9eef5;
+            color: #334155;
+        }
+
+        .btn-light:hover {
+            background: #dbe3ee;
+        }
+
+        .btn-green {
+            background: #15803d;
+            color: white;
+        }
+
+        .btn-green:hover {
+            background: #166534;
+        }
+
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .export-buttons form {
+            margin: 0;
+        }
+
+        /* Table */
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-bottom: 17px;
+        }
+
+        .table-tools p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .quick-search {
+            max-width: 300px;
+        }
+
+        .table-container {
+            overflow: auto;
+            max-height: 650px;
+            border: 1px solid #e5eaf1;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th,
+        td {
+            padding: 14px 13px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #edf2f8;
+            color: #334155;
+            font-weight: 800;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .transaction-id {
+            color: #2563eb;
+            font-weight: 800;
+        }
+
+        .fraud-badge,
+        .legitimate-badge,
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .fraud-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .legitimate-badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .risk-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .risk-high {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .risk-medium {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .risk-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .amount {
+            font-weight: 800;
+            color: #172033;
+        }
+
+        .probability {
+            font-weight: 800;
+            color: #dc2626;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        .empty h3 {
+            color: #334155;
+            margin-bottom: 9px;
+        }
+
+        .notice {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 16px 18px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px 15px;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 19px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .stats-grid,
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .page-heading h2 {
+                font-size: 22px;
+            }
+
+            .export-buttons,
+            .export-buttons form,
+            .export-buttons button {
+                width: 100%;
+            }
+
+            .quick-search {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% set active_filters = filters|default({
+    'location': selected_location|default(''),
+    'type': selected_type|default(''),
+    'status': selected_status|default(''),
+    'risk': selected_risk|default('')
+}) %}
+
+{% set type_options = transaction_types|default(['UPI', 'ATM', 'NEFT', 'IMPS', 'CARD']) %}
+{% set records = transactions|default([], true) %}
+
+{% set ns = namespace(fraud=0, legitimate=0, highrisk=0) %}
+
+{% for transaction in records %}
+    {% set prediction = transaction.prediction|default('')|string|upper %}
+    {% set risk = transaction.risk_level|default('')|string|upper %}
+
+    {% if 'FRAUD' in prediction %}
+        {% set ns.fraud = ns.fraud + 1 %}
+    {% else %}
+        {% set ns.legitimate = ns.legitimate + 1 %}
+    {% endif %}
+
+    {% if risk in ['HIGH', 'CRITICAL'] %}
+        {% set ns.highrisk = ns.highrisk + 1 %}
+    {% endif %}
+{% endfor %}
+
+<header>
+    <div class="brand">
+        <h1>SecureBank AI</h1>
+        <p>Intelligent Banking Fraud Detection Platform</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/history" class="active">History</a>
+        <a href="/alerts">Alerts</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/model-performance">Model Performance</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <div>
+            <h2>Transaction Intelligence</h2>
+            <p>Monitor, search, filter and review analyzed banking transactions.</p>
+        </div>
+
+        <div class="system-status">
+            ● TRANSACTION RECORDS
+        </div>
+    </section>
+
+    <!-- SUMMARY -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">Total Transactions</div>
+            <div class="stat-value">{{ records|length }}</div>
+            <div class="stat-footer">Records returned by current filters</div>
+        </div>
+
+        <div class="stat-card red">
+            <div class="stat-label">Fraud Predictions</div>
+            <div class="stat-value">{{ ns.fraud }}</div>
+            <div class="stat-footer">Transactions classified as fraud</div>
+        </div>
+
+        <div class="stat-card green">
+            <div class="stat-label">Legitimate Predictions</div>
+            <div class="stat-value">{{ ns.legitimate }}</div>
+            <div class="stat-footer">Transactions not classified as fraud</div>
+        </div>
+
+        <div class="stat-card orange">
+            <div class="stat-label">High / Critical Risk</div>
+            <div class="stat-value">{{ ns.highrisk }}</div>
+            <div class="stat-footer">Records with elevated risk labels</div>
+        </div>
+
+    </section>
+
+    <!-- FILTERS -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Search & Filter Transactions</h3>
+                <p class="panel-description">
+                    Filter records using location, transaction type, prediction and risk level.
+                </p>
+            </div>
+        </div>
+
+        <form action="/history" method="GET" class="filter-grid">
+
+            <div class="form-group">
+                <label for="location">Search Location</label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    placeholder="Enter location"
+                    value="{{ active_filters.location|default('') }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="type">Transaction Type</label>
+                <select id="type" name="type">
+                    <option value="">All Types</option>
+                    {% for item in type_options %}
+                    <option value="{{ item }}"
+                        {% if active_filters.type|default('') == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Prediction Status</label>
+                <select id="status" name="status">
+                    <option value="">All Predictions</option>
+                    <option value="fraud"
+                        {% if active_filters.status|default('') == 'fraud' %}selected{% endif %}>
+                        Fraudulent
+                    </option>
+                    <option value="legitimate"
+                        {% if active_filters.status|default('') == 'legitimate' %}selected{% endif %}>
+                        Legitimate
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="risk">Risk Level</label>
+                <select id="risk" name="risk">
+                    <option value="">All Risk Levels</option>
+                    {% for level in ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] %}
+                    <option value="{{ level }}"
+                        {% if active_filters.risk|default('') == level %}selected{% endif %}>
+                        {{ level }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    Apply Filters
+                </button>
+            </div>
+
+            <div class="form-group">
+                <a href="/history" class="btn btn-light">
+                    Reset Filters
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- EXPORT -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Export Transaction Reports</h3>
+                <p class="panel-description">
+                    Download transaction records in CSV or Excel format.
+                </p>
+            </div>
+        </div>
+
+        <div class="export-buttons">
+
+            <form action="/export/csv" method="GET">
+                <input type="hidden" name="location" value="{{ active_filters.location|default('') }}">
+                <input type="hidden" name="type" value="{{ active_filters.type|default('') }}">
+                <input type="hidden" name="status" value="{{ active_filters.status|default('') }}">
+                <input type="hidden" name="risk" value="{{ active_filters.risk|default('') }}">
+
+                <button type="submit" class="btn btn-primary">
+                    Download CSV
+                </button>
+            </form>
+
+            <form action="/export/excel" method="GET">
+                <input type="hidden" name="location" value="{{ active_filters.location|default('') }}">
+                <input type="hidden" name="type" value="{{ active_filters.type|default('') }}">
+                <input type="hidden" name="status" value="{{ active_filters.status|default('') }}">
+                <input type="hidden" name="risk" value="{{ active_filters.risk|default('') }}">
+
+                <button type="submit" class="btn btn-green">
+                    Download Excel
+                </button>
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- TRANSACTION TABLE -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Transaction Records</h3>
+                <p class="panel-description">
+                    Detailed transaction information and model predictions.
+                </p>
+            </div>
+        </div>
+
+        <div class="table-tools">
+            <p>
+                Showing <strong id="visibleCount">{{ records|length }}</strong>
+                of {{ records|length }} transaction(s)
+            </p>
+
+            <input
+                type="search"
+                id="quickSearch"
+                class="quick-search"
+                placeholder="Quick search in table..."
+                aria-label="Quick search in transaction table"
+            >
+        </div>
+
+        {% if records %}
+
+        <div class="table-container">
+
+            <table id="transactionTable">
+
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Timestamp</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>Device</th>
+                        <th>Location</th>
+                        <th>Hour</th>
+                        <th>Account Balance</th>
+                        <th>Previous Amount</th>
+                        <th>Frequency</th>
+                        <th>New Device</th>
+                        <th>New Location</th>
+                        <th>Prediction</th>
+                        <th>Fraud Probability</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for transaction in records %}
+
+                    {% set prediction = transaction.prediction|default('N/A')|string %}
+                    {% set risk = transaction.risk_level|default('N/A')|string|upper %}
+
+                    <tr>
+
+                        <td class="transaction-id">
+                            {{ transaction.transaction_id|default('N/A') }}
+                        </td>
+
+                        <td>{{ transaction.timestamp|default('N/A') }}</td>
+
+                        <td class="amount">
+                            ₹{{ transaction.amount|default(0) }}
+                        </td>
+
+                        <td>{{ transaction.transaction_type|default('N/A') }}</td>
+
+                        <td>{{ transaction.device_type|default('N/A') }}</td>
+
+                        <td>{{ transaction.location|default('N/A') }}</td>
+
+                        <td>{{ transaction.transaction_hour|default('N/A') }}</td>
+
+                        <td>₹{{ transaction.account_balance|default(0) }}</td>
+
+                        <td>₹{{ transaction.previous_amount|default(0) }}</td>
+
+                        <td>{{ transaction.transaction_frequency|default('N/A') }}</td>
+
+                        <td>{{ transaction.is_new_device|default('N/A') }}</td>
+
+                        <td>{{ transaction.is_new_location|default('N/A') }}</td>
+
+                        <td>
+                            {% if 'FRAUD' in prediction|upper %}
+                                <span class="fraud-badge">{{ prediction }}</span>
+                            {% else %}
+                                <span class="legitimate-badge">{{ prediction }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="probability">
+                            {{ transaction.fraud_probability|default(0) }}%
+                        </td>
+
+                        <td>
+                            {% if risk == 'CRITICAL' %}
+                                <span class="risk-badge risk-critical">{{ risk }}</span>
+                            {% elif risk == 'HIGH' %}
+                                <span class="risk-badge risk-high">{{ risk }}</span>
+                            {% elif risk == 'MEDIUM' %}
+                                <span class="risk-badge risk-medium">{{ risk }}</span>
+                            {% elif risk == 'LOW' %}
+                                <span class="risk-badge risk-low">{{ risk }}</span>
+                            {% else %}
+                                <span class="risk-badge">{{ risk }}</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div id="noSearchResults" class="empty" style="display:none;">
+            <h3>No matching transactions</h3>
+            <p>Try another search keyword.</p>
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>No matching transactions found</h3>
+            <p>Try changing your filters or resetting them.</p>
+        </div>
+
+        {% endif %}
+
+        <div class="notice">
+            <strong>Important:</strong>
+            Fraud predictions and risk levels are generated by the machine
+            learning model. They are estimates and do not independently confirm
+            that a transaction is fraudulent.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>SecureBank AI — Advanced Banking Fraud Detection Project</p>
+    <p>Transaction records are displayed from the saved project history.</p>
+</footer>
+
+<script>
+    const searchInput = document.getElementById("quickSearch");
+    const table = document.getElementById("transactionTable");
+    const visibleCount = document.getElementById("visibleCount");
+    const noResults = document.getElementById("noSearchResults");
+
+    if (searchInput && table) {
+        searchInput.addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+            const rows = table.querySelectorAll("tbody tr");
+
+            let visible = 0;
+
+            rows.forEach(row => {
+                const matches = row.textContent.toLowerCase().includes(query);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent = visible;
+            }
+
+            if (noResults) {
+                noResults.style.display = visible === 0 ? "block" : "none";
+            }
+
+            table.parentElement.style.display =
+                visible === 0 ? "none" : "block";
+        });
+    }
+</script>
+
+</body>
+</html>

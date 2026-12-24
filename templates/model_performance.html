@@ -1,0 +1,1319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Performance | SecureBank AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #101d35;
+            --blue: #2563eb;
+            --bg: #f4f7fb;
+            --white: #ffffff;
+            --text: #172033;
+            --muted: #8290a5;
+            --border: #e7edf5;
+            --green: #16a34a;
+            --red: #dc2626;
+            --purple: #7c3aed;
+            --orange: #ea580c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+            padding: 28px 24px;
+        }
+
+        /* HEADER */
+
+        header {
+            background: linear-gradient(120deg, #0b1425, #19365c);
+            color: white;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 5px 20px rgba(15,23,42,.12);
+        }
+
+        .brand h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .brand p {
+            color: #aebed4;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .header-badge {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #dbeafe;
+        }
+
+        /* PAGE HEADING */
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .page-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            background: white;
+            color: #344054;
+            text-decoration: none;
+            padding: 11px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            color: var(--blue);
+            border-color: var(--blue);
+            transform: translateY(-1px);
+        }
+
+        .btn.primary {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .btn.primary:hover {
+            background: #1d4ed8;
+        }
+
+        /* DEPLOYED MODEL */
+
+        .deployed-card {
+            background: linear-gradient(120deg, #101d35, #19365c);
+            border-radius: 15px;
+            padding: 26px;
+            color: white;
+            margin-bottom: 23px;
+            box-shadow: 0 8px 25px rgba(15,23,42,.12);
+        }
+
+        .deployed-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .deployed-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .deployed-description {
+            color: #b8c7db;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .deployed-status {
+            background: rgba(22,163,74,.16);
+            color: #86efac;
+            border: 1px solid rgba(134,239,172,.2);
+            padding: 8px 12px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .deployed-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 13px;
+        }
+
+        .deployed-info {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .deployed-info span {
+            display: block;
+            color: #aebed4;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .deployed-info strong {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        /* METRIC CARDS */
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0,1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .metric-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.035);
+            transition: .2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 24px rgba(15,23,42,.07);
+        }
+
+        .metric-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 17px;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .metric-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .blue { background: #eff6ff; color: #2563eb; }
+        .green { background: #f0fdf4; color: #16a34a; }
+        .red { background: #fef2f2; color: #dc2626; }
+        .purple { background: #f5f3ff; color: #7c3aed; }
+        .orange { background: #fff7ed; color: #ea580c; }
+
+        .metric-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+        }
+
+        .metric-description {
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* SECTION */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 30px 0 16px;
+        }
+
+        .section-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 23px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(15,23,42,.035);
+            min-width: 0;
+        }
+
+        .section-card h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* CHARTS */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0,1fr));
+            gap: 18px;
+        }
+
+        .chart-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 21px;
+            min-width: 0;
+            box-shadow: 0 4px 15px rgba(15,23,42,.035);
+        }
+
+        .chart-card.full {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .chart-header h4 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .chart-header p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 290px;
+        }
+
+        .chart-card.full .chart-container {
+            height: 340px;
+        }
+
+        /* TABLE */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 13px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f5f8fc;
+            color: #64748b;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        td:first-child, th:first-child {
+            text-align: left;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .current-row {
+            background: #eff6ff;
+            font-weight: 700;
+        }
+
+        .model-pill {
+            display: inline-block;
+            padding: 6px 9px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .best-value {
+            color: #15803d;
+            font-weight: 800;
+        }
+
+        /* PERFORMANCE BARS */
+
+        .performance-item {
+            margin-bottom: 23px;
+        }
+
+        .performance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .performance-header span:last-child {
+            color: var(--blue);
+            font-weight: 800;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: #e9eef5;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+            width: 0;
+            animation: growBar 1.2s ease forwards;
+        }
+
+        @keyframes growBar {
+            from { width: 0; }
+        }
+
+        .fill-blue { background: linear-gradient(90deg,#2563eb,#60a5fa); }
+        .fill-green { background: linear-gradient(90deg,#16a34a,#4ade80); }
+        .fill-orange { background: linear-gradient(90deg,#ea580c,#fb923c); }
+        .fill-purple { background: linear-gradient(90deg,#7c3aed,#a78bfa); }
+        .fill-red { background: linear-gradient(90deg,#dc2626,#f87171); }
+
+        /* INTERPRETATION */
+
+        .interpretation-grid {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .interpretation-item {
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .interpretation-item strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .interpretation-item p {
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .notice {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-left: 4px solid #f97316;
+            padding: 17px 19px;
+            border-radius: 9px;
+            color: #7c2d12;
+            font-size: 11px;
+            line-height: 1.8;
+            margin-top: 22px;
+        }
+
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            padding: 28px 10px;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 1100px) {
+            .metrics-grid {
+                grid-template-columns: repeat(3,minmax(0,1fr));
+            }
+        }
+
+        @media(max-width: 750px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card.full {
+                grid-column: auto;
+            }
+
+            .interpretation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .container {
+                padding: 20px 12px;
+            }
+
+            header {
+                padding: 20px;
+            }
+
+            .page-heading h2 {
+                font-size: 23px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 10px;
+            }
+
+            .metric-card {
+                padding: 14px;
+            }
+
+            .metric-value {
+                font-size: 22px;
+            }
+
+            .deployed-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card, .chart-card {
+                padding: 16px;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .actions .btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .chart-card.full .chart-container {
+                height: 270px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            header {
+                background: #101d35 !important;
+                print-color-adjust: exact;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            .section-card, .chart-card, .metric-card {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <h1>SecureBank AI</h1>
+        <p>Intelligent Banking Fraud Detection Platform</p>
+    </div>
+
+    <div class="header-badge">
+        MODEL INTELLIGENCE CENTER
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- PAGE HEADING -->
+
+    <section class="page-heading">
+        <div>
+            <div class="eyebrow">Machine Learning Intelligence</div>
+            <h2>Model Performance Dashboard</h2>
+            <p>Evaluation, comparison and performance monitoring of fraud detection models.</p>
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn">← Dashboard</a>
+            <a href="/analytics" class="btn">📊 Analytics</a>
+            <a href="/history" class="btn">📋 History</a>
+            <button class="btn" onclick="window.print()">Print</button>
+            <button class="btn primary" onclick="exportModelCSV()">↓ Export CSV</button>
+        </div>
+    </section>
+
+    <!-- DEPLOYED MODEL -->
+
+    <section class="deployed-card">
+
+        <div class="deployed-top">
+            <div>
+                <div class="deployed-title">🤖 Current Deployed Model</div>
+                <div class="deployed-description">
+                    The fraud detection system is currently using Random Forest.
+                </div>
+            </div>
+
+            <div class="deployed-status">
+                ● CURRENT MODEL
+            </div>
+        </div>
+
+        <div class="deployed-grid">
+
+            <div class="deployed-info">
+                <span>Deployed Algorithm</span>
+                <strong>Random Forest</strong>
+            </div>
+
+            <div class="deployed-info">
+                <span>Target Variable</span>
+                <strong>Fraud</strong>
+            </div>
+
+            <div class="deployed-info">
+                <span>Dataset Type</span>
+                <strong>Synthetic</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- KPI METRICS -->
+
+    <section class="metrics-grid">
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-label">Accuracy</div>
+                <div class="metric-icon blue">◎</div>
+            </div>
+            <div class="metric-value">91.40%</div>
+            <div class="metric-description">Overall correct predictions</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-label">Precision</div>
+                <div class="metric-icon green">✓</div>
+            </div>
+            <div class="metric-value">46.79%</div>
+            <div class="metric-description">Correct positive predictions</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-label">Recall</div>
+                <div class="metric-icon orange">↗</div>
+            </div>
+            <div class="metric-value">30.91%</div>
+            <div class="metric-description">Fraud cases identified</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-label">F1 Score</div>
+                <div class="metric-icon purple">◈</div>
+            </div>
+            <div class="metric-value">37.23%</div>
+            <div class="metric-description">Precision and recall balance</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <div class="metric-label">ROC-AUC</div>
+                <div class="metric-icon red">⌁</div>
+            </div>
+            <div class="metric-value">84.72%</div>
+            <div class="metric-description">Class separation capability</div>
+        </div>
+
+    </section>
+
+    <!-- PERFORMANCE VISUALIZATION -->
+
+    <div class="section-heading">
+        <h3>Performance Intelligence</h3>
+        <p>Current deployed model evaluation</p>
+    </div>
+
+    <section class="charts-grid">
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Random Forest Metrics</h4>
+                    <p>Visual comparison of the five evaluation metrics.</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="metricChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h4>Model Comparison</h4>
+                    <p>Accuracy comparison across evaluated algorithms.</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="accuracyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card full">
+            <div class="chart-header">
+                <div>
+                    <h4>Algorithm Performance Comparison</h4>
+                    <p>Precision, recall, F1 score and ROC-AUC across all three models.</p>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- MODEL COMPARISON TABLE -->
+
+    <div class="section-heading">
+        <h3>Model Comparison Report</h3>
+        <p>Training evaluation results</p>
+    </div>
+
+    <section class="section-card">
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                        <th>ROC-AUC</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr class="current-row">
+                        <td>
+                            <span class="model-pill">DEPLOYED</span>
+                            Random Forest
+                        </td>
+                        <td>91.40%</td>
+                        <td>46.79%</td>
+                        <td class="best-value">30.91%</td>
+                        <td class="best-value">37.23%</td>
+                        <td class="best-value">84.72%</td>
+                    </tr>
+
+                    <tr>
+                        <td>XGBoost</td>
+                        <td>91.95%</td>
+                        <td>54.35%</td>
+                        <td>15.15%</td>
+                        <td>23.70%</td>
+                        <td>84.33%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Logistic Regression</td>
+                        <td class="best-value">92.25%</td>
+                        <td class="best-value">66.67%</td>
+                        <td>12.12%</td>
+                        <td>20.51%</td>
+                        <td>83.06%</td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- CURRENT MODEL PROGRESS -->
+
+    <div class="section-heading">
+        <h3>Random Forest Performance Breakdown</h3>
+        <p>Percentage-based metric visualization</p>
+    </div>
+
+    <section class="section-card">
+
+        <div class="performance-item">
+            <div class="performance-header">
+                <span>Accuracy</span>
+                <span>91.40%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-blue" style="width:91.40%"></div>
+            </div>
+        </div>
+
+        <div class="performance-item">
+            <div class="performance-header">
+                <span>Precision</span>
+                <span>46.79%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-green" style="width:46.79%"></div>
+            </div>
+        </div>
+
+        <div class="performance-item">
+            <div class="performance-header">
+                <span>Recall</span>
+                <span>30.91%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-orange" style="width:30.91%"></div>
+            </div>
+        </div>
+
+        <div class="performance-item">
+            <div class="performance-header">
+                <span>F1 Score</span>
+                <span>37.23%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-purple" style="width:37.23%"></div>
+            </div>
+        </div>
+
+        <div class="performance-item">
+            <div class="performance-header">
+                <span>ROC-AUC</span>
+                <span>84.72%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill fill-red" style="width:84.72%"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- INTERPRETATION -->
+
+    <div class="section-heading">
+        <h3>Performance Interpretation</h3>
+    </div>
+
+    <section class="section-card">
+
+        <div class="interpretation-grid">
+
+            <div class="interpretation-item">
+                <strong>Accuracy</strong>
+                <p>
+                    Random Forest achieved 91.40% accuracy on the
+                    evaluated test dataset. Accuracy alone does not
+                    describe fraud detection effectiveness.
+                </p>
+            </div>
+
+            <div class="interpretation-item">
+                <strong>Fraud Detection Recall</strong>
+                <p>
+                    Recall is 30.91%. This indicates that the model
+                    identified only a portion of actual fraud cases
+                    in the evaluation dataset.
+                </p>
+            </div>
+
+            <div class="interpretation-item">
+                <strong>Precision and F1 Score</strong>
+                <p>
+                    Precision is 46.79% and F1 score is 37.23%.
+                    These metrics help evaluate the balance between
+                    false alarms and missed fraud cases.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="notice">
+        <strong>Important Model Disclaimer:</strong>
+        These results are based on the project's synthetic dataset and
+        evaluation values. They are not evidence of real-world banking
+        performance. Model predictions must not be treated as confirmed
+        fraud. This educational project must not be used to make real
+        financial or banking decisions.
+    </div>
+
+</main>
+
+<footer>
+    <strong>SecureBank AI</strong> — Advanced Banking Fraud Detection Project
+    <br>
+    Model performance metrics are based on the project's synthetic dataset.
+</footer>
+
+<script>
+
+    // MODEL DATA
+    // Values preserved from the existing project dashboard.
+
+    const modelNames = [
+        "Random Forest",
+        "XGBoost",
+        "Logistic Regression"
+    ];
+
+    const modelMetrics = {
+        accuracy: [91.40, 91.95, 92.25],
+        precision: [46.79, 54.35, 66.67],
+        recall: [30.91, 15.15, 12.12],
+        f1: [37.23, 23.70, 20.51],
+        roc: [84.72, 84.33, 83.06]
+    };
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+    Chart.defaults.color = "#8290a5";
+
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 15;
+
+    // 1. CURRENT MODEL METRICS
+
+    new Chart(document.getElementById("metricChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: [
+                "Accuracy",
+                "Precision",
+                "Recall",
+                "F1 Score",
+                "ROC-AUC"
+            ],
+
+            datasets: [{
+                label: "Random Forest",
+
+                data: [
+                    91.40,
+                    46.79,
+                    30.91,
+                    37.23,
+                    84.72
+                ],
+
+                backgroundColor: [
+                    "#2563eb",
+                    "#16a34a",
+                    "#ea580c",
+                    "#7c3aed",
+                    "#dc2626"
+                ],
+
+                borderRadius: 7,
+                borderSkipped: false,
+                maxBarThickness: 42
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: context => context.raw + "%"
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+
+                    ticks: {
+                        callback: value => value + "%"
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. ACCURACY COMPARISON
+
+    new Chart(document.getElementById("accuracyChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: modelNames,
+
+            datasets: [{
+                label: "Accuracy",
+
+                data: modelMetrics.accuracy,
+
+                backgroundColor: [
+                    "#2563eb",
+                    "#0ea5e9",
+                    "#16a34a"
+                ],
+
+                borderRadius: 8,
+                maxBarThickness: 55
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: context => context.raw + "%"
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    min: 0,
+                    max: 100,
+
+                    ticks: {
+                        callback: value => value + "%"
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // 3. MULTI-METRIC MODEL COMPARISON
+
+    new Chart(document.getElementById("comparisonChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: modelNames,
+
+            datasets: [
+                {
+                    label: "Precision",
+                    data: modelMetrics.precision,
+                    backgroundColor: "#2563eb",
+                    borderRadius: 5
+                },
+                {
+                    label: "Recall",
+                    data: modelMetrics.recall,
+                    backgroundColor: "#ea580c",
+                    borderRadius: 5
+                },
+                {
+                    label: "F1 Score",
+                    data: modelMetrics.f1,
+                    backgroundColor: "#7c3aed",
+                    borderRadius: 5
+                },
+                {
+                    label: "ROC-AUC",
+                    data: modelMetrics.roc,
+                    backgroundColor: "#16a34a",
+                    borderRadius: 5
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: context =>
+                            context.dataset.label + ": " +
+                            context.raw + "%"
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+
+                    ticks: {
+                        callback: value => value + "%"
+                    },
+
+                    grid: {
+                        color: "#edf1f6"
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // CSV EXPORT
+
+    function exportModelCSV() {
+
+        const rows = [
+            ["SecureBank AI - Model Performance Report"],
+            ["Generated At", new Date().toLocaleString()],
+            [],
+            [
+                "Model",
+                "Accuracy",
+                "Precision",
+                "Recall",
+                "F1 Score",
+                "ROC-AUC"
+            ],
+
+            [
+                "Random Forest (Deployed)",
+                91.40,
+                46.79,
+                30.91,
+                37.23,
+                84.72
+            ],
+
+            [
+                "XGBoost",
+                91.95,
+                54.35,
+                15.15,
+                23.70,
+                84.33
+            ],
+
+            [
+                "Logistic Regression",
+                92.25,
+                66.67,
+                12.12,
+                20.51,
+                83.06
+            ]
+        ];
+
+        const csv = rows.map(row =>
+            row.map(value => {
+                let cell = String(value ?? "");
+
+                if (/^[=+\-@\t\r]/.test(cell)) {
+                    cell = "'" + cell;
+                }
+
+                return '"' + cell.replace(/"/g, '""') + '"';
+            }).join(",")
+        ).join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "SecureBank_AI_Model_Performance.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+    }
+
+</script>
+
+</body>
+</html>
